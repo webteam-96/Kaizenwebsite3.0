@@ -6,9 +6,13 @@
    Run from this folder:   node build.js
    Then preview:           node serve.js   → http://localhost:8099
 
-   Words live in content.js (from "Kaizen Website Full Content.docx").
-   Edit content there and structure here, not in the generated .html
-   files — they are overwritten on every build.
+   Words live in content.js and content-products.js (from "Kaizen Website
+   Full Content - Updated.docx"). Edit content there and structure here, not
+   in the generated .html files — they are overwritten on every build.
+
+   Clean URLs: templates link to internal names ("about.html"); ROUTES below
+   maps each one to its public path, and publish() writes <path>/index.html
+   with the links and asset paths made relative to it.
    ===================================================================== */
 const fs = require("fs");
 const IL = require("./illus.js"); // line-art illustration elements (cards, product art)
@@ -20,56 +24,39 @@ const OUT = __dirname;
 const { SITE } = C;
 
 /* ---------------------------------------------------------------------
-   Placeholder copy (Lorem ipsum) — only Work and Blog still use it,
-   until real case studies and posts exist.
+   Services — the six on the Services page (content.js), each with an anchor
    --------------------------------------------------------------------- */
-const L = {
-  tiny:
-    "Lorem ipsum dolor sit amet consectetur. Aliquet amet fermentum viverra lacinia proin sit lobortis.",
-};
-const SHORT = [
-  "Lorem ipsum dolor sit amet consectetur. Aliquet amet fermentum viverra lacinia proin sit lobortis.",
-  "Et ultrices laoreet mi curabitur amet eu elit posuere in. Morbi sit amet lorem gravida.",
-  "Arcu facilisi sit eget vitae elit in. Velit aliquet interdum morbi ipsum quis laoreet.",
-  "Pellentesque et risus pulvinar neque sed diam amet euismod. Vitae fringilla habitant tellus.",
-  "Velit turpis neque orci adipiscing urna. Sodales tortor rhoncus massa velit convallis.",
-  "Turpis massa turpis a duis eu nulla quisque. Urna et nunc eget integer ut velit.",
-];
+const services = C.SERVICES_PAGE.build.items.map(([icon, title, text, id, illus]) => ({ icon, title, text, id, illus, href: `services.html#${id}` }));
 
-/* ---------------------------------------------------------------------
-   Services — slug, title, Figma illustration, icon, drawn element
-   --------------------------------------------------------------------- */
-const services = [
-  // illus = the line-art element (illustrations/<illus>.js) that depicts this service in What We Do
-  { slug: "custom-software-development", title: "Custom Software Development", img: "illustration-software.png", icon: "code", illus: "software" },
-  { slug: "mobile-app-development", title: "Mobile App Development", img: "illustration-hardware.png", icon: "mobile", illus: "mobile" },
-  { slug: "event-management", title: "Event Registration &amp; Management", img: "illustration-web.png", icon: "calendar", illus: "event" },
-  { slug: "enterprise-web-portals", title: "Enterprise Web Portals &amp; Websites", img: "illustration-web.png", icon: "globe", illus: "web" },
-  { slug: "digital-marketing", title: "Digital Marketing Services", img: "illustration-marketing.png", icon: "megaphone", illus: "marketing" },
-];
-services.forEach((s) => Object.assign(s, C.SERVICE_COPY[s.slug]));
-
-// Products — one page each (flat files, so every relative asset path keeps working)
+// Products — one page each
 const products = C.PRODUCTS.map((p) => ({ ...p, file: `${p.slug}.html` }));
+const hasBlog = C.BLOG.posts.length > 0; // the Blog appears once there is a real post
 
 const nav = [
   ["index.html", "Home", "home"],
   ["products.html", "Products", "products"],
   ["services.html", "Services", "services"],
+  ["sectors.html", "Sectors", "sectors"],
   ["work.html", "Work", "work"],
   ["about.html", "About", "about"],
-  ["blog.html", "Blog", "blog"],
+  ...(hasBlog ? [["blog.html", "Blog", "blog"]] : []),
   ["careers.html", "Careers", "careers"],
   ["contact.html", "Contact", "contact"],
 ];
 
 /* ---------------------------------------------------------------------
+   Public URL of every page (the document's URL structure)
+   --------------------------------------------------------------------- */
+const ROUTES = { "index.html": "" };
+["about", "products", "services", "sectors", "work", "blog", "careers", "contact"].forEach((k) => (ROUTES[`${k}.html`] = k));
+products.forEach((p) => (ROUTES[p.file] = `products/${p.slug}`));
+
+/* ---------------------------------------------------------------------
    Text helpers
    --------------------------------------------------------------------- */
-const plain = (s) => s.replace(/&amp;/g, "&");
 // Escape plain content text for HTML (content.js holds no markup)
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const pageUrl = (file) => SITE.url + (file === "index.html" ? "" : file);
+const pageUrl = (file) => SITE.url + ROUTES[file];
 const mailto = (addr, subject) => `mailto:${addr}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
 // Fall back to an existing element if a drawn element file is missing
 const illusKey = (k) => (fs.existsSync(`${__dirname}/illustrations/${k}.js`) ? k : "software");
@@ -151,7 +138,7 @@ function orgNode() {
     telephone: SITE.phone,
     address: postalAddress(),
     areaServed: { "@type": "Country", name: "India" },
-    knowsAbout: ["Custom software development", "Enterprise software", "Mobile app development", "Business process automation", "WhatsApp marketing automation", "Event registration software", "Automated fare collection"],
+    knowsAbout: ["Custom software development", "Enterprise software", "Mobile app development", "Business process automation", "WhatsApp marketing automation", "Event registration software", "Automated fare collection", "Clinic management system", "Passenger transport management", "Restaurant chain management software", "Organisation management system"],
     sameAs: SITE.social.map(([, u]) => u),
   };
 }
@@ -186,7 +173,7 @@ function jsonLd(nodes) {
    Shared chrome
    ===================================================================== */
 // One <head> for every page: title, description, canonical, social cards, JSON-LD
-function head({ file, title, desc, schema = [] }) {
+function head({ file, title, desc, keywords = [], schema = [] }) {
   const url = pageUrl(file);
   const t = esc(title), d = esc(desc);
   return `<!DOCTYPE html>
@@ -196,6 +183,7 @@ function head({ file, title, desc, schema = [] }) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${t}</title>
   <meta name="description" content="${d}" />
+  <meta name="keywords" content="${esc(keywords.join(", "))}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="${url}" />
   <meta name="theme-color" content="#001f32" />
@@ -266,8 +254,8 @@ function footer() {
           <ul>
             <li><a href="about.html">About Us</a></li>
             <li><a href="work.html">Our Work</a></li>
-            <li><a href="blog.html">Blog</a></li>
-            <li><a href="careers.html">Careers</a></li>
+            <li><a href="sectors.html">Sectors</a></li>
+${hasBlog ? '            <li><a href="blog.html">Blog</a></li>\n' : ""}            <li><a href="careers.html">Careers</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
@@ -280,11 +268,7 @@ ${products.map((p) => `            <li><a href="${p.file}">${esc(p.card)}</a></l
         <div class="footer__col">
           <h4>SERVICES</h4>
           <ul>
-            <li><a href="custom-software-development.html">Custom Software Development</a></li>
-            <li><a href="mobile-app-development.html">Mobile App Development</a></li>
-            <li><a href="event-management.html">Event Management Systems</a></li>
-            <li><a href="enterprise-web-portals.html">Enterprise Web Portals</a></li>
-            <li><a href="digital-marketing.html">Digital Marketing</a></li>
+${services.map((x) => `            <li><a href="${x.href}">${esc(x.title)}</a></li>`).join("\n")}
           </ul>
         </div>
         <div class="footer__col">
@@ -391,15 +375,7 @@ function checklist(title, items) {
   </section>`;
 }
 
-const TECH_DEFAULT = [
-  ["code", "Engineering"],
-  ["cloud", "Cloud"],
-  ["database", "Data"],
-  ["gear", "DevOps"],
-  ["chart", "Analytics"],
-];
-
-function techStrip(set = TECH_DEFAULT, title = "Technologies", light = false) {
+function techStrip(set, title, light = false) {
   const tiles = set
     .map(
       ([icon, label]) => `        <div class="tech__tile">
@@ -441,18 +417,6 @@ ${rows}
   </section>`;
 }
 
-// Card media: the pixelated (rest) and clear (hover) versions of one
-// illustration, generated by build-images.js with an identical frame.
-// Decorative — the card's text names it — so alt is empty.
-const artKey = (img) => img.replace(/^illustration-/, "").replace(/\.png$/, "");
-function cardMedia(img) {
-  const k = artKey(img);
-  return `<div class="card__media">
-            <img class="card__img card__img--dots" src="assets/cards/${k}-dots.svg" alt="" width="720" height="540" loading="lazy" decoding="async" />
-            <img class="card__img card__img--clear" src="assets/cards/${k}.png" alt="" width="720" height="540" loading="lazy" decoding="async" />
-          </div>`;
-}
-
 // Card media drawn as a line-art element (illustrations/<key>.js) that depicts
 // the card's subject: dotted at rest, thick drawn lines on hover. Same 4:3 frame.
 function cardIllus(key) {
@@ -468,7 +432,7 @@ function card(item, opts = {}) {
             </div>`;
   // compact: just the element + heading; the whole card links to its page
   if (opts.compact) {
-    return `        <a class="card card--compact" href="${item.href}">
+    return `        <a class="card card--compact"${item.id ? ` id="${item.id}"` : ""} href="${item.href}">
           ${cardIllus(item.illus)}
           <div class="card__body">
             ${titles}
@@ -476,18 +440,18 @@ function card(item, opts = {}) {
         </a>`;
   }
   const bullets = (item.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("\n                ");
-  return `        <a class="card" href="${item.href}">
+  return `        <a class="card"${item.id ? ` id="${item.id}"` : ""} href="${item.href}">
           ${cardIllus(item.illus)}
           <div class="card__body">
             ${titles}
             <p class="card__desc">${esc(item.desc)}</p>
             ${bullets ? `<ul class="card__list">\n                ${bullets}\n            </ul>` : ""}
-            <span class="card__more">Know More</span>
+            <span class="card__more">${esc(item.more || "Know More")}</span>
           </div>
         </a>`;
 }
-const serviceItem = (s) => ({ href: `${s.slug}.html`, title: s.title, illus: s.illus, desc: s.card, bullets: s.bullets });
-const productItem = (p) => ({ href: p.file, title: esc(p.card), illus: p.illus, desc: p.cardDesc, bullets: [p.oneLine] });
+const serviceItem = (s) => ({ id: s.id, href: "contact.html", title: esc(s.title), illus: s.illus, desc: s.text, more: "Talk to Us" });
+const productItem = (p) => ({ id: p.slug, more: "Read More", href: p.file, title: esc(p.card), illus: p.illus, desc: p.cardDesc, bullets: [p.oneLine] });
 
 // Centred call-to-action button under a section ([label, href]).
 const sectionButton = (b) => (b ? `\n      <div class="btn-row section-more"><a class="btn btn--primary" href="${b[1]}">${b[0]}</a></div>` : "");
@@ -522,19 +486,20 @@ ${items.map((it) => card(it, opts)).join("\n")}
   </section>`;
 }
 
-// items = [[icon, heading, text], ...]
+// items = [[icon, heading, text, href?], ...]
 function featureGrid(title, items, dark = false, opts = {}) {
   const cells = items
-    .map(
-      ([icon, heading, text]) => `        <div class="feature">
+    .map(([icon, heading, text, href]) => {
+      const tag = href ? "a" : "div"; // a fourth value makes the cell a link
+      return `        <${tag} class="feature"${href ? ` href="${href}"` : ""}>
           <div class="feature__ic">${picon(icon)}</div>
           <h3>${esc(heading)}</h3>
           <p>${esc(text)}</p>
-        </div>`
-    )
+        </${tag}>`;
+    })
     .join("\n");
-  const cols = items.length === 4 ? " feature-grid--2" : "";
-  return `  <section class="section${dark ? " band-navy" : ""}">
+  const cols = { 4: " feature-grid--2", 5: " feature-grid--5", 7: " feature-grid--4", 8: " feature-grid--4" }[items.length] || "";
+  return `  <section class="section${dark ? " band-navy" : opts.light ? " band-light" : ""}"${opts.id ? ` id="${opts.id}"` : ""}>
     <div class="container" style="max-width:1250px">
 ${sectionHead(title, opts)}
       <div class="feature-grid${cols}">
@@ -574,7 +539,7 @@ ${items}
 // scrolls into view (js/main.js); the final value is in the HTML, so it reads
 // correctly without JS or with reduced motion.
 function ticker(stats = C.STATS) {
-  const items = stats.map(([n, l]) => `        <li class="stats__item"><span class="stats__num" data-count="${n}">${n}</span><span class="stats__label">${l}</span></li>`).join("\n");
+  const items = stats.map(([n, l, sub]) => `        <li class="stats__item"><span class="stats__num" data-count="${n}">${n}</span><span class="stats__label">${l}</span><span class="stats__sub">${esc(sub)}</span></li>`).join("\n");
   return `  <section class="stats band-navy" aria-label="Kaizen Infotech in numbers">
     <div class="container">
       <ul class="stats__list" style="--n:${stats.length}">
@@ -617,6 +582,26 @@ ${cells}
   </section>`;
 }
 
+// Vision + mission, side by side
+function visionMission(...blocks) {
+  const cells = blocks
+    .map(
+      (b) => `        <article class="vm__item">
+          <h2 class="section-title">${esc(b.title)}</h2>
+          <p class="vm__lead">${esc(b.lead)}</p>
+          <p class="vm__text">${esc(b.text)}</p>
+        </article>`
+    )
+    .join("\n");
+  return `  <section class="section">
+    <div class="container" style="max-width:1250px">
+      <div class="vm">
+${cells}
+      </div>
+    </div>
+  </section>`;
+}
+
 // Client names (the logos are still to come from the designer)
 function clientList(cls = "") {
   return `<ul class="clients${cls ? " " + cls : ""}" aria-label="Clients">${SITE.clients.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
@@ -647,68 +632,16 @@ function cta(text, { title = "Ready to Get Started?", primary = ["Contact Us", "
    Pages
    ===================================================================== */
 
-// Service detail — the reference Figma page. Structure kept 1:1.
-function servicePage(s) {
-  const file = `${s.slug}.html`;
-  const others = services.filter((x) => x.slug !== s.slug).slice(0, 3);
-  const t = plain(s.title);
-  const product = s.product && products.find((p) => p.slug === s.product);
-  const title = `${t} in Mumbai | ${SITE.name}`;
-  const desc = `${s.hero}`.slice(0, 300);
-  return (
-    head({
-      file,
-      title,
-      desc,
-      schema: [
-        webPage("WebPage", file, title, desc),
-        { "@type": "Service", name: t, serviceType: t, description: s.hero, provider: orgRef, areaServed: { "@type": "Country", name: "India" }, url: pageUrl(file) },
-        breadcrumbNode([["Services", "services.html"], [t, file]]),
-      ],
-    }) +
-    "\n" +
-    `${header("services")}
-  <main>
-    <div class="container">
-      <p class="breadcrumb"><a class="light" href="services.html">Service /</a> <span class="current">${t}</span></p>
-    </div>
-
-    <section class="container hero">
-      <div class="hero__art"><img src="assets/${s.img}" alt="${t} illustration" width="440" height="330" /></div>
-      <div>
-        <h1 class="hero__title">${s.title}</h1>
-        <p class="hero__text">${esc(s.hero)}</p>
-        <div class="btn-row hero__btns">
-          <a class="btn btn--primary" href="contact.html">Talk to Us</a>
-          ${product ? `<a class="btn btn--ghost" href="${product.file}">View ${esc(product.short)}</a>` : ""}
-        </div>
-      </div>
-    </section>
-
-${overviewBand("Overview", s.overview)}
-
-${checklist("What We Deliver", s.deliver)}
-
-${techStrip([[s.icon, "Core"], ["gear", "DevOps"], ["cloud", "Cloud"], ["database", "Data"], ["shield", "Security"]])}
-
-${faqSection(s.faq)}
-
-${cardSection("Explore More", others.map(serviceItem), true)}
-
-${cta(`Tell us about your project and we will put together a tailored plan for ${t.toLowerCase()}.`)}
-  </main>
-${footer()}`
-  );
-}
-
-// Product detail — same component set as the service page
+// Product detail — overview, modules, best for, outcomes, FAQ
 function productPage(p) {
-  const others = products.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const at = products.findIndex((x) => x.slug === p.slug);
+  const others = [1, 2, 3].map((d) => products[(at + d) % products.length]); // the next three, so every product is linked
   return (
     head({
       file: p.file,
       title: p.metaTitle,
       desc: p.metaDesc,
+      keywords: p.keywords,
       schema: [
         webPage("WebPage", p.file, p.metaTitle, p.metaDesc),
         {
@@ -717,7 +650,8 @@ function productPage(p) {
           name: p.name,
           alternateName: p.short,
           applicationCategory: p.category,
-          description: p.metaDesc,
+          description: p.hero,
+          keywords: p.keywords.join(", "),
           slogan: p.tagline,
           url: pageUrl(p.file),
           featureList: p.modules.map((m) => m[1]).join(", "),
@@ -739,9 +673,10 @@ function productPage(p) {
     <section class="container hero">
       <div class="hero__art hero__art--illus">${IL.illusSVG(IL.loadIllus(illusKey(p.illus)))}</div>
       <div>
-        <p class="eyebrow">${esc(p.tagline)}</p>
+        <p class="eyebrow">${esc(p.eyebrow)}</p>
         <h1 class="hero__title">${esc(p.h1)}</h1>
-        <p class="hero__text">${esc(p.cardDesc)}</p>
+        <p class="hero__tagline">${esc(p.tagline)}</p>
+        <p class="hero__text">${esc(p.hero)}</p>
         <div class="btn-row hero__btns">
           <a class="btn btn--primary" href="contact.html">${esc(p.ctaButton)}</a>
           <a class="btn btn--ghost" href="products.html">All Products</a>
@@ -749,7 +684,7 @@ function productPage(p) {
       </div>
     </section>
 
-${overviewBand("Overview", p.intro)}
+${overviewBand(p.whatTitle, p.intro)}
 
 ${featureGrid(p.modulesTitle, p.modules)}
 
@@ -761,7 +696,7 @@ ${faqSection(p.faq, { title: `${p.short} – Frequently Asked Questions` })}
 
 ${cardSection("Explore More Products", others.map(productItem), true)}
 
-${cta(p.ctaText, { title: p.ctaButton, primary: [p.ctaButton, "contact.html"], secondary: ["All Products", "products.html"] })}
+${cta(`Talk to the ${SITE.name} team about ${p.short === "OMS" ? "OMS" : p.card} for your organisation.`, { title: p.ctaButton, primary: [p.ctaButton, "contact.html"], secondary: ["All Products", "products.html"] })}
   </main>
 ${footer()}`
   );
@@ -770,17 +705,24 @@ ${footer()}`
 function productsPage() {
   const P = C.PRODUCTS_PAGE;
   const file = "products.html";
+  const anchors = products.map((p) => `        <li><a href="#${p.slug}">${esc(P.nav[p.slug])}</a></li>`).join("\n");
+  const grid = cardSection(P.gridTitle, products.map((p) => ({ ...productItem(p), bullets: [p.oneLine] })), true, { id: "product-list" });
   return (
     head({
       file,
       title: P.metaTitle,
       desc: P.metaDesc,
+      keywords: P.keywords,
       schema: [
         webPage("CollectionPage", file, P.metaTitle, P.metaDesc),
         {
           "@type": "ItemList",
           name: "Software products by " + SITE.name,
-          itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: pageUrl(p.file), name: p.name })),
+          itemListElement: products.map((p, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            item: { "@type": "SoftwareApplication", "@id": pageUrl(p.file) + "#software", name: p.name, url: pageUrl(p.file), applicationCategory: p.category, description: p.cardDesc },
+          })),
         },
         breadcrumbNode([["Products", file]]),
       ],
@@ -790,16 +732,23 @@ function productsPage() {
   <main>
 ${pageHero({
   current: "Products",
+  eyebrow: esc(P.eyebrow),
   title: esc(P.h1),
   text: esc(P.text),
   buttons: [["btn--primary", "contact.html", "Request a Demo"], ["btn--ghost", "#product-list", "See the Products"]],
   motion: "products",
-  motionLabel: "Animated illustration of our five software products",
+  motionLabel: "Animated illustration of our seven software products",
 })}
 
-${cardSection(P.gridTitle, products.map(productItem), true, { id: "product-list" })}
+  <nav class="anchor-nav" aria-label="Products on this page">
+    <div class="container">
+      <ul class="anchor-nav__list">
+${anchors}
+      </ul>
+    </div>
+  </nav>
 
-${featureGrid("Built for Real Business Problems", products.map((p) => [p.icon, p.card, p.oneLine + " " + p.bestFor]), false)}
+${grid}
 
 ${cta(P.cta, { title: "See a Product in Action", primary: ["Request a Demo", "contact.html"], secondary: ["Custom Software", "services.html"] })}
   </main>
@@ -815,6 +764,7 @@ function home() {
       file,
       title: H.metaTitle,
       desc: H.metaDesc,
+      keywords: H.keywords,
       schema: [orgNode(), webPage("WebPage", file, H.metaTitle, H.metaDesc), faqNode(H.faq)],
     }) +
     "\n" +
@@ -831,11 +781,13 @@ ${pageHero({
 
 ${ticker()}
 
-${cardSection(H.whatWeDo.title, services.map(serviceItem), false, { compact: true, eyebrow: H.whatWeDo.eyebrow, intro: H.whatWeDo.text, button: ["Know More", "services.html"] })}
+${cardSection(H.whatWeBuild.title, H.whatWeBuild.items.map(([title, href, illus, desc, more]) => ({ title, href, illus, desc, more })), false, { eyebrow: H.whatWeBuild.eyebrow, intro: H.whatWeBuild.text })}
 
-${workShowcase(PROJECTS, { intro: H.work.text, clients: true })}
+${workShowcase(C.PROJECTS, { title: H.work.title, intro: H.work.text, clients: true })}
 
-${cardScroller(H.products.title, products.map(productItem), { compact: true, eyebrow: H.products.eyebrow, intro: H.products.text, button: ["Explore All Products →", "products.html"] })}
+${cardScroller(H.products.title, products.map((p) => ({ ...productItem(p), id: null })), { compact: true, eyebrow: H.products.eyebrow, intro: H.products.text, button: ["Explore All Products →", "products.html"] })}
+
+${featureGrid(H.sectors.title, C.SECTORS.map((x) => [x.icon, x.short, x.brief, `sectors.html#${x.id}`]), false, { light: true, eyebrow: H.sectors.eyebrow, intro: H.sectors.text, button: ["See All Sectors →", "sectors.html"] })}
 
 ${steps("How We Work", H.steps, true, { scroll: true })}
 
@@ -857,16 +809,15 @@ function about() {
       file,
       title: A.metaTitle,
       desc: A.metaDesc,
-      schema: [webPage("AboutPage", file, A.metaTitle, A.metaDesc), faqNode(A.faq), breadcrumbNode([["About Us", file]])],
+      keywords: A.keywords,
+      schema: [orgNode(), webPage("AboutPage", file, A.metaTitle, A.metaDesc), faqNode(A.faq), breadcrumbNode([["About Us", file]])],
     }) +
     "\n" +
     `${header("about")}
   <main>
-${pageHero({ crumb: ["Company", null], current: "About Us", title: esc(A.h1), text: esc(A.text), motion: "about", motionLabel: "Animated illustration of our team, the organisations we work with and what we stand for" })}
+${pageHero({ crumb: ["Company", null], current: "About Us", eyebrow: esc(A.eyebrow), title: esc(A.h1), text: esc(A.text), motion: "about", motionLabel: "Animated portraits of our team and what we stand for" })}
 
-${ticker()}
-
-${overviewBand(A.who.title, A.who.paras, false)}
+${visionMission(A.vision, A.mission)}
 
 ${steps(A.journey.title, A.journey.items, true)}
 
@@ -876,7 +827,7 @@ ${featureGrid(A.why.title, A.why.items, true)}
 
 ${techStrip([["users", "Teams"], ["gear", "Process"], ["shield", "Quality"], ["rocket", "Delivery"], ["chart", "Impact"]], "How We Deliver", true)}
 
-${faqSection(A.faq, { title: "About – Frequently Asked Questions", dark: true })}
+${faqSection(A.faq, { title: "Frequently Asked Questions About Us", dark: true })}
 
 ${cta(A.cta)}
   </main>
@@ -892,9 +843,10 @@ function servicesPage() {
       file,
       title: S.metaTitle,
       desc: S.metaDesc,
+      keywords: S.keywords,
       schema: [
         webPage("WebPage", file, S.metaTitle, S.metaDesc),
-        ...S.build.items.map(([, name, text]) => ({ "@type": "Service", name, serviceType: name, description: text, provider: orgRef, areaServed: { "@type": "Country", name: "India" } })),
+        ...services.map(({ title: name, text, id }) => ({ "@type": "Service", "@id": `${pageUrl(file)}#${id}`, url: `${pageUrl(file)}#${id}`, name, serviceType: name, description: text, provider: orgRef, areaServed: { "@type": "Country", name: "India" } })),
         faqNode(S.faq),
         breadcrumbNode([["Services", file]]),
       ],
@@ -904,20 +856,19 @@ function servicesPage() {
   <main>
 ${pageHero({
   current: "Services",
+  eyebrow: esc(S.eyebrow),
   title: esc(S.h1),
   text: esc(S.text),
   buttons: [["btn--primary", "contact.html", "Tell Us What You Need"], ["btn--ghost", "products.html", "Our Products"]],
   motion: "services",
-  motionLabel: "Animated illustration of our five services",
+  motionLabel: "Animated illustration of our six services",
 })}
 
-${cardSection(S.offerTitle, services.map(serviceItem), true)}
+${cardSection(S.build.title, services.map(serviceItem), true, { intro: S.build.text })}
 
-${featureGrid(S.build.title, S.build.items, false, { intro: S.build.text })}
+${steps(S.stepsTitle, S.steps, false)}
 
-${steps(S.stepsTitle, S.steps, true)}
-
-${faqSection(S.faq, { title: "Services – Frequently Asked Questions" })}
+${faqSection(S.faq, { title: "Services – Frequently Asked Questions", dark: true })}
 
 ${cta(S.cta, { title: S.ctaTitle, primary: ["Send Us a Message", "contact.html"], secondary: [`Call ${SITE.phone}`, `tel:${SITE.phoneHref}`] })}
   </main>
@@ -925,124 +876,88 @@ ${footer()}`
   );
 }
 
-// Placeholder projects — titles stay generic until real case studies exist.
-// Used by the Work page and the home page's "Our Work" preview.
-const PROJECTS = [
-  ["globe", "Project 01 · Web Portal", SHORT[0], "Government"],
-  ["users", "Project 02 · Member Platform", SHORT[1], "Community"],
-  ["calendar", "Project 03 · Event Registration", SHORT[2], "Events"],
-  ["mobile", "Project 04 · Mobile App", SHORT[3], "Corporate"],
-  ["chart", "Project 05 · Reporting Dashboard", SHORT[4], "Enterprise"],
-  ["megaphone", "Project 06 · Digital Campaign", SHORT[5], "Marketing"],
-].map(([icon, t, sub, tag]) => [icon, t, sub, tag, "#"]);
-
-// Home "Our Work" showcase: big photo cards (pixelated at rest, clear on hover /
-// tap). Demo photos are the licensed Unsplash set in assets/blog/ (see README) —
-// swap in real project screenshots here.
-const WORK_PHOTOS = {
-  "Project 01 · Web Portal": ["assets/blog/design.jpg", "Website wireframe sketches on paper"],
-  "Project 02 · Member Platform": ["assets/blog/case-study.jpg", "A team discussing a project in a meeting room"],
-  "Project 03 · Event Registration": ["assets/blog/news.jpg", "A speaker presenting on stage to an audience"],
-  "Project 04 · Mobile App": ["assets/blog/engineering.jpg", "App source code on a laptop screen"],
-  "Project 05 · Reporting Dashboard": ["assets/blog/insights.jpg", "Analytics charts on a laptop screen"],
-  "Project 06 · Digital Campaign": ["assets/blog/marketing.jpg", "A hand holding a phone showing a social media feed"],
-};
-// What we did on each project (placeholder scope until real case studies exist)
-const WORK_SCOPE = {
-  "Project 01 · Web Portal": ["Strategy", "UX Design", "Web Portal", "CMS"],
-  "Project 02 · Member Platform": ["Discovery", "Platform", "Payments", "Support"],
-  "Project 03 · Event Registration": ["Registration", "Ticketing", "Check-in", "Reports"],
-  "Project 04 · Mobile App": ["iOS", "Android", "API", "Analytics"],
-  "Project 05 · Reporting Dashboard": ["Data", "Dashboards", "Exports", "Security"],
-  "Project 06 · Digital Campaign": ["Strategy", "Content", "Social", "SEO"],
-};
-
-// Work page: alternating editorial case studies — big photo (pixelated at
-// rest, clear on hover / tap) beside a details panel; rows flip sides.
-function caseStudies(rows) {
-  const items = rows
-    .map(([, title, sub, tag, href], i) => {
-      const [img, alt] = WORK_PHOTOS[title];
-      const [num, name] = title.split(" · ");
-      const n = num.replace("Project ", "");
-      const chips = WORK_SCOPE[title].map((c) => `<li>${c}</li>`).join("");
-      return `      <article class="case${i % 2 ? " case--flip" : ""}">
-        <a class="case__media" href="${href}" aria-label="View case study: ${name}">
-          <div class="case__frame">
-            <img class="card__photo" src="${img}" alt="${alt}" width="1200" height="675" loading="lazy" decoding="async" />
-          </div>
-          <span class="case__view" aria-hidden="true">View</span>
+// Editorial rows (Work projects, Sectors): a drawn element beside a details
+// panel; rows flip sides. row = { id?, num, tag, title, paras, chips?, links, clients?, illus, href }
+function caseRows(rows, { level = "h3" } = {}) {
+  return rows
+    .map((r, i) => {
+      const chips = r.chips && r.chips.length ? `\n          <ul class="case__chips" aria-label="${esc(r.chipsLabel || "Highlights")}">${r.chips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
+      const clients = r.clients ? `\n          <p class="case__clients"><span>Known clients in this sector</span>${esc(r.clients.join("  |  "))}</p>` : "";
+      const links = r.links.map(([label, href]) => `<a class="case__cta" href="${href}">${esc(label)} <span aria-hidden="true">→</span></a>`).join("\n            ");
+      return `      <article class="case${i % 2 ? " case--flip" : ""}"${r.id ? ` id="${r.id}"` : ""}>
+        <a class="case__media case__media--illus" href="${r.links[0][1]}" tabindex="-1" aria-hidden="true">
+          ${IL.illusSVG(IL.loadIllus(r.illus))}
+          <span class="case__view">View</span>
         </a>
         <div class="case__body">
-          <div class="case__meta"><span class="case__num">${n}</span><span class="tag">${tag}</span></div>
-          <h2 class="case__title">${name}</h2>
-          <p class="case__text">${sub} ${L.tiny}</p>
-          <ul class="case__chips" aria-label="What we did">${chips}</ul>
-          <a class="case__cta" href="${href}">View Case Study <span aria-hidden="true">→</span></a>
+          <div class="case__meta"><span class="case__num">${r.num}</span><span class="tag">${esc(r.tag)}</span></div>
+          <${level} class="case__title">${esc(r.title)}</${level}>
+          ${r.paras.map((p) => `<p class="case__text">${esc(p)}</p>`).join("\n          ")}${chips}${clients}
+          <div class="case__links">
+            ${links}
+          </div>
         </div>
       </article>`;
     })
-    .join(String.fromCharCode(10));
+    .join("\n");
+}
+function caseSection(title, intro, rows, opts) {
   return `  <section class="section cases">
     <div class="container" style="max-width:1250px">
-${items}
+${title ? `      <div>\n${sectionHead(title, { intro })}\n      </div>\n` : ""}${caseRows(rows, opts)}
     </div>
   </section>`;
 }
+const num2 = (i) => String(i + 1).padStart(2, "0");
+
 // Home "Our Work": an interactive project index. Every project gets its own row
 // (number, name, sector); the big stage beside the list shows the project in
-// focus — photo, summary, what we did. Scrolling walks through the projects:
-// the index pins and each scroll step highlights the next one (js/main.js).
-// Small screens: each row is its own card with its own photo.
-function workShowcase(rows, { intro, clients } = {}) {
-  const total = String(rows.length).padStart(2, "0");
+// focus — its drawn element, what we built, the highlights. Scrolling walks
+// through the projects: the index pins and each scroll step highlights the next
+// one (js/main.js). Small screens: each row is its own card.
+function workShowcase(rows, { title, intro, clients } = {}) {
+  const art = (key) => IL.illusSVG(IL.loadIllus(key));
+  const chipSpans = (r) => r.chips.map((c) => `<span>${esc(c)}</span>`).join("");
   const items = rows
-    .map(([, title, sub, tag, href], i) => {
-      const [img, alt] = WORK_PHOTOS[title];
-      const [num, name] = title.split(" · ");
-      const n = num.replace("Project ", "");
-      const chips = WORK_SCOPE[title].map((c) => `<span>${c}</span>`).join("");
-      return `        <li class="wi${i === 0 ? " is-active" : ""}" data-wi="${i}">
-          <a class="wi__link" href="${href}">
-            <span class="wi__num">${n}</span>
+    .map(
+      (r, i) => `        <li class="wi${i === 0 ? " is-active" : ""}" data-wi="${i}">
+          <a class="wi__link" href="${r.link[1]}">
+            <span class="wi__num">${num2(i)}</span>
             <span class="wi__main">
-              <span class="wi__head"><span class="wi__name">${name}</span><span class="wi__tag">${tag}</span></span>
+              <span class="wi__head"><span class="wi__name">${esc(r.name)}</span><span class="wi__tag">${esc(r.sector)}</span></span>
               <span class="wi__more">
-                <span class="wi__photo"><img src="${img}" alt="${alt}" width="1200" height="675" loading="lazy" decoding="async" /></span>
-                <span class="wi__text">${sub}</span>
-                <span class="wi__chips" aria-label="What we did">${chips}</span>
+                <span class="wi__photo">${art(r.illus)}</span>
+                <span class="wi__text">${esc(r.text)}</span>
+                <span class="wi__chips" aria-label="Highlights">${chipSpans(r)}</span>
               </span>
             </span>
             <span class="wi__arrow" aria-hidden="true">→</span>
           </a>
-        </li>`;
-    })
-    .join(String.fromCharCode(10));
+        </li>`
+    )
+    .join("\n");
   const slides = rows
-    .map(([, title, sub, tag], i) => {
-      const [img] = WORK_PHOTOS[title];
-      const [, name] = title.split(" · ");
-      const chips = WORK_SCOPE[title].map((c) => `<span>${c}</span>`).join("");
-      return `          <figure class="ws__slide${i === 0 ? " is-active" : ""}" data-ws="${i}">
-            <img src="${img}" alt="" width="1200" height="675" loading="${i === 0 ? "eager" : "lazy"}" decoding="async" />
+    .map(
+      (r, i) => `          <figure class="ws__slide${i === 0 ? " is-active" : ""}" data-ws="${i}">
+            <div class="ws__art">${art(r.illus)}</div>
             <figcaption class="ws__cap">
-              <span class="ws__tag">${tag}</span>
-              <span class="ws__name">${name}</span>
-              <span class="ws__text">${sub}</span>
-              <span class="ws__chips">${chips}</span>
-              <span class="ws__cta">View Case Study <span aria-hidden="true">→</span></span>
+              <span class="ws__tag">${esc(r.sector)}</span>
+              <span class="ws__name">${esc(r.name)}</span>
+              <span class="ws__text">${esc(r.text)}</span>
+              <span class="ws__chips">${chipSpans(r)}</span>
+              <span class="ws__cta">${esc(r.link[0])} <span aria-hidden="true">→</span></span>
             </figcaption>
-          </figure>`;
-    })
-    .join(String.fromCharCode(10));
+          </figure>`
+    )
+    .join("\n");
   return `  <section class="section band-navy work-showcase">
     <div class="container" style="max-width:1250px">
       <div class="work-showcase__head">
         <div>
-          <p class="eyebrow">Selected Work</p>
-          <h2 class="section-title">Our Work</h2>
+          <p class="eyebrow">Our Work</p>
+          <h2 class="section-title">${esc(title)}</h2>
         </div>
-        <p class="work-showcase__intro">${esc(intro || C.WORK.text)}</p>
+        <p class="work-showcase__intro">${esc(intro)}</p>
         <a class="btn btn--ghost work-showcase__all" href="work.html">View All Work</a>
       </div>${clients ? `
       ${clientList("clients--glass")}` : ""}
@@ -1053,7 +968,7 @@ ${items}
         </ol>
         <div class="work-stage" aria-hidden="true">
 ${slides}
-          <div class="ws__count"><span class="ws__now" data-ws-now>01</span><span class="ws__of">/ ${total}</span></div>
+          <div class="ws__count"><span class="ws__now" data-ws-now>01</span><span class="ws__of">/ ${num2(rows.length - 1)}</span></div>
           <div class="ws__bar"><span data-ws-bar></span></div>
         </div>
       </div>
@@ -1065,16 +980,35 @@ ${slides}
 function work() {
   const W = C.WORK;
   const file = "work.html";
+  const rows = C.PROJECTS.map((p, i) => ({ num: num2(i), tag: p.sector, title: p.name, paras: [p.text, ...(p.impact ? [p.impact] : [])], chips: p.chips, links: [p.link], illus: p.illus }));
+  const inUse = W.inUse.map(([slug, text, scale]) => {
+    const p = products.find((x) => x.slug === slug);
+    return [p.icon, esc(p.name), esc(text), esc(scale || "View Product"), p.file];
+  });
   return (
-    head({ file, title: W.metaTitle, desc: W.metaDesc, schema: [webPage("CollectionPage", file, W.metaTitle, W.metaDesc), breadcrumbNode([["Our Work", file]])] }) +
+    head({
+      file,
+      title: W.metaTitle,
+      desc: W.metaDesc,
+      keywords: W.keywords,
+      schema: [
+        webPage("CollectionPage", file, W.metaTitle, W.metaDesc),
+        ...C.PROJECTS.map((p) => ({ "@type": "CreativeWork", name: p.name, description: p.text, about: p.sector, creator: orgRef })),
+        breadcrumbNode([["Our Work", file]]),
+      ],
+    }) +
     "\n" +
     `${header("work")}
   <main>
-${pageHero({ current: "Our Work", title: "Our Work", text: esc(W.text), motion: "work", motionLabel: "Animated illustration of selected projects" })}
+${pageHero({ current: "Our Work", eyebrow: esc(W.eyebrow), title: esc(W.h1), text: esc(W.text), motion: "work", motionLabel: "Animated illustration of our projects" })}
 
-${caseStudies(PROJECTS)}
+${ticker(C.WORK_STATS)}
 
-${clientsSection("Trusted by Organisations That Cannot Afford to Get It Wrong")}
+${caseSection(W.title, W.intro, rows)}
+
+${rowList(W.inUseTitle, inUse).replace('<section class="section">', '<section class="section band-light">').replace('</h2>\n', `</h2>\n        <p class="lead section-intro">${esc(W.inUseText)}</p>\n`)}
+
+${clientsSection(W.clientsTitle)}
 
 ${cta("Have a project in mind? We would love to add it to this list.")}
   </main>
@@ -1082,20 +1016,61 @@ ${footer()}`
   );
 }
 
-/* Blog thumbnails are photos (uploaded by the admin), not drawn elements.
-   Same rest/hover rule as everything else: slightly pixelated at rest, clear
-   on hover. js/main.js draws the pixelated layer from the photo itself, so it
-   works for any uploaded image with no build step. Demo photos: Unsplash
-   (free licence), see README. */
-const BLOG_POSTS = [
-  { tag: "Insights", img: "assets/blog/insights.jpg", alt: "Analytics charts on a laptop screen" },
-  { tag: "Engineering", img: "assets/blog/engineering.jpg", alt: "Colourful source code on a laptop screen" },
-  { tag: "Design", img: "assets/blog/design.jpg", alt: "Hand-drawn website wireframe sketches" },
-  { tag: "Marketing", img: "assets/blog/marketing.jpg", alt: "Hand holding a phone showing a social media feed" },
-  { tag: "Case Study", img: "assets/blog/case-study.jpg", alt: "Team presentation in a meeting room" },
-  { tag: "News", img: "assets/blog/news.jpg", alt: "Speaker presenting on stage to an audience" },
-];
+function sectors() {
+  const X = C.SECTORS_PAGE;
+  const file = "sectors.html";
+  const rows = C.SECTORS.map((x, i) => ({
+    id: x.id,
+    num: num2(i),
+    tag: x.short,
+    title: x.title,
+    paras: x.paras,
+    clients: x.clients,
+    illus: x.illus,
+    links: x.products.map(([label, slug]) => [label, slug.includes(".html") ? slug : `${slug}.html`]),
+  }));
+  return (
+    head({
+      file,
+      title: X.metaTitle,
+      desc: X.metaDesc,
+      keywords: X.keywords,
+      schema: [
+        webPage("WebPage", file, X.metaTitle, X.metaDesc),
+        {
+          "@type": "ItemList",
+          name: "Industries served by " + SITE.name,
+          itemListElement: C.SECTORS.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.title, description: x.paras[0], url: `${pageUrl(file)}#${x.id}` })),
+        },
+        faqNode(X.faq),
+        breadcrumbNode([["Sectors", file]]),
+      ],
+    }) +
+    "\n" +
+    `${header("sectors")}
+  <main>
+${pageHero({ current: "Sectors", eyebrow: esc(X.eyebrow), title: esc(X.h1), text: esc(X.text), buttons: [["btn--primary", "contact.html", "Talk to Us"], ["btn--ghost", "products.html", "Our Products"]], motion: "sectors", motionLabel: "Animated illustration of the sectors we serve" })}
 
+  <nav class="anchor-nav" aria-label="Sectors on this page">
+    <div class="container">
+      <ul class="anchor-nav__list">
+${C.SECTORS.map((x) => `        <li><a href="#${x.id}">${esc(x.short)}</a></li>`).join("\n")}
+      </ul>
+    </div>
+  </nav>
+
+${caseSection(null, null, rows, { level: "h2" })}
+
+${faqSection(X.faq, { title: "Sectors – Frequently Asked Questions", dark: true })}
+
+${cta(X.cta, { primary: ["Talk to Us", "contact.html"], secondary: ["Our Work", "work.html"] })}
+  </main>
+${footer()}`
+  );
+}
+
+/* Blog: built only when C.BLOG.posts has real posts (content.js). Thumbnails
+   are photos (16:9, 1200×675 recommended, JPEG/WebP under ~200 KB). */
 function cardPhoto(img, alt) {
   return `<div class="card__media card__media--photo">
             <img class="card__photo" src="${img}" alt="${alt}" width="1200" height="675" loading="lazy" decoding="async" />
@@ -1105,23 +1080,21 @@ function cardPhoto(img, alt) {
 function blog() {
   const B = C.BLOG;
   const file = "blog.html";
-  // Demo posts. Real posts come from the admin, each with its own uploaded
-  // thumbnail: 16:9 (1200×675 recommended), JPEG/WebP, under ~200 KB.
-  const posts = BLOG_POSTS
+  const posts = B.posts
     .map(
-      ({ tag, img, alt }, i) => `        <a class="card card--post" href="#">
-          ${cardPhoto(img, alt)}
+      (p) => `        <a class="card card--post" href="${p.href}">
+          ${cardPhoto(p.img, esc(p.alt))}
           <div class="card__body">
-            <span class="tag">${tag}</span>
-            <h2 class="card__title">Lorem ipsum dolor sit amet ${String(i + 1).padStart(2, "0")}</h2>
-            <p class="card__desc">${SHORT[i % SHORT.length]}</p>
+            <span class="tag">${esc(p.tag)}</span>
+            <h2 class="card__title">${esc(p.title)}</h2>
+            <p class="card__desc">${esc(p.text)}</p>
             <span class="card__more">Read More</span>
           </div>
         </a>`
     )
     .join("\n");
   return (
-    head({ file, title: B.metaTitle, desc: B.metaDesc, schema: [webPage("Blog", file, B.metaTitle, B.metaDesc), breadcrumbNode([["Blog", file]])] }) +
+    head({ file, title: B.metaTitle, desc: B.metaDesc, keywords: B.keywords, schema: [webPage("Blog", file, B.metaTitle, B.metaDesc), breadcrumbNode([["Blog", file]])] }) +
     "\n" +
     `${header("blog")}
   <main>
@@ -1164,7 +1137,7 @@ function applyDialog(roles) {
           </div>
           <div class="field">
             <label for="ap-phone">Phone Number</label>
-            <input id="ap-phone" name="phoneE164" type="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20" required />
+            <input id="ap-phone" name="phoneE164" type="tel" autocomplete="tel" placeholder="+91" maxlength="20" required />
             <p class="field__err" hidden></p>
           </div>
         </div>
@@ -1245,11 +1218,11 @@ function careers() {
     directApply: false,
   }));
   return (
-    head({ file, title: K.metaTitle, desc: K.metaDesc, schema: [webPage("WebPage", file, K.metaTitle, K.metaDesc), ...jobs, breadcrumbNode([["Careers", file]])] }) +
+    head({ file, title: K.metaTitle, desc: K.metaDesc, keywords: K.keywords, schema: [webPage("WebPage", file, K.metaTitle, K.metaDesc), ...jobs, breadcrumbNode([["Careers", file]])] }) +
     "\n" +
     `${header("careers")}
   <main>
-${pageHero({ current: "Careers", title: esc(K.h1), text: esc(K.text), buttons: [["btn--primary", "#open-positions", "See Open Positions"], ["btn--ghost", mailto(SITE.careersEmail), "Email Your Resume"]], motion: "careers", motionLabel: "Animated illustration of our open roles" })}
+${pageHero({ current: "Careers", eyebrow: esc(K.eyebrow), title: esc(K.h1), text: esc(K.text), buttons: [["btn--primary", "#open-positions", "See Open Positions"], ["btn--ghost", mailto(SITE.careersEmail), "Email Your Resume"]], motion: "careers", motionLabel: "Animated illustration of our open roles" })}
 
 ${overviewBand("Life at Kaizen", K.life)}
 
@@ -1275,6 +1248,7 @@ function contact() {
       file,
       title: K.metaTitle,
       desc: K.metaDesc,
+      keywords: K.keywords,
       schema: [
         webPage("ContactPage", file, K.metaTitle, K.metaDesc),
         {
@@ -1298,11 +1272,11 @@ function contact() {
     "\n" +
     `${header("contact")}
   <main>
-${pageHero({ current: "Contact", title: esc(K.h1), text: esc(K.text), motion: "contact", motionLabel: "Animated illustration of ways to reach us" })}
+${pageHero({ current: "Contact", eyebrow: esc(K.eyebrow), title: esc(K.h1), text: esc(K.text), motion: "contact", motionLabel: "Animated illustration of ways to reach us" })}
 
     <section class="section--tight">
       <div class="container contact-grid">
-        <form data-contact-form novalidate>
+        <form data-contact-form data-email="${SITE.email}" novalidate>
           <div class="field">
             <label for="name">Full Name</label>
             <input id="name" name="name" type="text" placeholder="Your full name" autocomplete="name" required />
@@ -1357,22 +1331,37 @@ const pages = {
   "about.html": about(),
   "products.html": productsPage(),
   "services.html": servicesPage(),
+  "sectors.html": sectors(),
   "work.html": work(),
-  "blog.html": blog(),
+  ...(hasBlog ? { "blog.html": blog() } : {}),
   "careers.html": careers(),
   "contact.html": contact(),
 };
 products.forEach((p) => (pages[p.file] = productPage(p)));
-services.forEach((s) => (pages[`${s.slug}.html`] = servicePage(s)));
+
+// Internal page names → clean URLs, and assets made relative to the page's folder
+function publish(file, html) {
+  const route = ROUTES[file];
+  const up = "../".repeat(route ? route.split("/").length : 0);
+  return html
+    .replace(/(href|src)="(?!https?:|mailto:|tel:|data:|#|\/)([^"#]+)(#[^"]*)?"/g, (m, attr, target, hash = "") => {
+      if (!(target in ROUTES)) return `${attr}="${up}${target}${hash}"`;
+      if (!pages[target]) throw new Error(`${file} links to ${target}, which is not built`);
+      return `${attr}="${up + ROUTES[target] + hash || "./"}"`;
+    })
+    .replace(/"ph":"assets\//g, `"ph":"${up}assets/`);
+}
 
 for (const [file, html] of Object.entries(pages)) {
-  fs.writeFileSync(path.join(OUT, file), html, "utf8");
-  console.log("wrote", file.padEnd(40), `${html.length} bytes`);
+  const out = path.join(OUT, ROUTES[file], "index.html");
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, publish(file, html), "utf8");
+  console.log("wrote", ("/" + ROUTES[file]).padEnd(44), `${html.length} bytes`);
 }
 
 // Search engines: every page in the sitemap, and robots.txt pointing at it
 const today = new Date().toISOString().slice(0, 10);
-const PRIORITY = { "index.html": "1.0", "products.html": "0.9", "services.html": "0.9" };
+const PRIORITY = { "index.html": "1.0", "products.html": "0.9", "services.html": "0.9", "sectors.html": "0.8" };
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(pages)
@@ -1382,4 +1371,21 @@ ${Object.keys(pages)
 `;
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), sitemap, "utf8");
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}sitemap.xml\n`, "utf8");
-console.log(`\n${Object.keys(pages).length} pages built, plus sitemap.xml and robots.txt.`);
+
+// Vercel: clean URLs without a trailing slash, and the old flat pages redirected
+const moved = Object.keys(pages)
+  .filter((f) => f !== "index.html" && !products.some((p) => p.file === f))
+  .map((f) => [`/${f}`, `/${ROUTES[f]}`]);
+products.forEach((p) => p.legacy && moved.push([`/${p.legacy}.html`, `/${ROUTES[p.file]}`]));
+// the former service pages: now sections of /services, or the product they describe
+moved.push(
+  ["/custom-software-development.html", "/services"],
+  ["/mobile-app-development.html", "/services#mobile-applications"],
+  ["/enterprise-web-portals.html", "/services#enterprise-web-applications"],
+  ["/event-management.html", "/products/kaizen-events"],
+  ["/digital-marketing.html", "/products/agent-bandhu"]
+);
+if (!hasBlog) moved.push(["/blog.html", "/"]);
+const redirects = moved.map(([source, destination]) => ({ source, destination, permanent: source !== "/blog.html" }));
+fs.writeFileSync(path.join(OUT, "vercel.json"), JSON.stringify({ trailingSlash: false, redirects }, null, 2) + "\n", "utf8");
+console.log(`\n${Object.keys(pages).length} pages built, plus sitemap.xml, robots.txt and vercel.json.`);

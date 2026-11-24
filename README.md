@@ -6,7 +6,7 @@ from the Figma file — navy `#001f32`, blue `#117abf`, light-blue `#e0f1ff`,
 Lato type, italic-light section headings, and the card / FAQ / CTA / footer
 components.
 
-Body copy is placeholder **Lorem ipsum** — swap it for real content when ready.
+All copy is real: it comes from **"Kaizen Website Full Content - Updated.docx"** (November 2026).
 
 ## Run it
 
@@ -23,26 +23,20 @@ No dependencies — just Node. Any static server works too (`npx serve .`).
 
 ## Pages
 
-| File | Page | Sections |
-|------|------|----------|
-| `index.html` | Home | Hero · Who We Are · What We Do · Why Kaizen · Technologies · FAQ · CTA |
-| `about.html` | About | Hero · Our Story · What We Stand For · Technologies · CTA |
-| `services.html` | Services | Hero · What We Offer (all 5) · FAQ · CTA |
-| `work.html` | Work | Hero · Project list · CTA |
-| `blog.html` | Blog | Hero · Article cards · CTA |
-| `careers.html` | Careers | Hero · Life at Kaizen · Open Positions · CTA |
-| `contact.html` | Contact | Hero · Form + Reach Us Directly |
-| `custom-software-development.html` | Service detail | **Reference Figma page, 1:1** |
-| `mobile-app-development.html` | Service detail | same structure |
-| `event-management.html` | Service detail | same structure |
-| `enterprise-web-portals.html` | Service detail | same structure |
-| `digital-marketing.html` | Service detail | same structure |
+15 pages, built to clean URLs (`<path>/index.html`; the map is `ROUTES` in `build.js`):
 
-Service detail sections, as in Figma: Breadcrumb · Hero · Overview ·
-What We Deliver · Technologies · FAQ · Explore More · Ready to Get Started.
+| URL | Page |
+|-----|------|
+| `/` | Home |
+| `/products` + `/products/<slug>` | Products + 7 product pages (oms, restaurant-software, agent-bandhu, kaizen-events, afc, clinic-management, passenger-transport) |
+| `/services` | The document's six services, one anchor each |
+| `/sectors` | Six sectors |
+| `/work` | Projects by sector, products in use |
+| `/about`, `/careers`, `/contact` | |
 
-Navigation (Home · About · Services · Work · Blog · Careers · Contact) matches
-both the Figma header and the live kaizeninfotech.com site.
+Navigation: Home · Products · Services · Sectors · Work · About · Careers · Contact.
+Old flat files (`about.html`, …) redirect through `vercel.json`, which the build writes.
+The Blog page, menu item and footer link appear once `BLOG.posts` in `content.js` has a real post.
 
 ## The icon standard
 
@@ -139,7 +133,7 @@ input gives byte-identical files.
 ## Drawn elements instead of images (every card)
 
 The service cards don't use pictures: **What We Do** (home), **What We Offer**
-(Services) and **Explore More** (service pages). Blog cards use photos instead
+(Services) and **Explore More Products** (product pages). Blog cards use photos instead
 (see "Blog thumbnails" below). Each shows a line-art **element** that depicts its own
 heading, in the same 4:3 frame:
 
@@ -213,21 +207,6 @@ Without JavaScript the photo simply shows clear.
 To make the rest state more or less pixelated, change `--pixel` (block size
 in CSS px) on `.card__media--photo` in `css/style.css`.
 
-The home page's **Our Work** showcase reuses three of these photos (`WORK_PHOTOS` in `build.js`).
-Swap them for real project screenshots there.
-
-**Demo photos** (`assets/blog/`, from Unsplash, free under the Unsplash
-licence; replace them with real post images):
-
-| File | Photo | By |
-|---|---|---|
-| insights.jpg | analytics charts on a laptop | Luke Chesser |
-| engineering.jpg | code on a laptop screen | Mohammad Rahmani |
-| design.jpg | website wireframe sketches | Hal Gatewood |
-| marketing.jpg | social media feed on a phone | Swello |
-| case-study.jpg | team presentation | Campaign Creators |
-| news.jpg | speaker on stage | Carlos Gil |
-
 ## Hero motion graphics (main pages)
 
 The hero on every main page (Home, About, Services, Work, Blog, Careers,
@@ -247,13 +226,11 @@ The animation pauses while off-screen or in a background tab. With
 `prefers-reduced-motion` it gently crossfades between the clear drawings
 instead of flying the dots.
 
-- `hero.js`: which elements each page shows, with captions. **About** shows
-  team members (portrait, role badge, name and position), companies we've
-  worked with (a logo wall) and our values. Every other page has its own set:
-  services, projects, blog topics, open roles, contact details. Names and
-  companies marked *Lorem* are placeholders; replace them in `hero.js`.
+- `hero.js`: which elements each page shows, with captions. **About** shows team
+  photos (`photo:<file>`) and our values; Products, Sectors and Work come from
+  `content.js`.
 - Elements reuse the same geometry as everywhere else: the card illustrations,
-  the icon elements, and `illustrations/hero/` (person, clients).
+  and the icon elements.
 - `js/hero-motion.js`: the canvas particle engine (no dependencies).
 
 ## Scroll animations + micro-interactions
@@ -294,27 +271,25 @@ every page.
 │   └── icons/        # icon element geometry (96×96): one file per icon + _shapes.js helpers
 ├── tools/            # illus-preview.js (card elements), icon-preview.js (icon elements)
 ├── serve.js          # zero-dependency preview server
-├── *.html            # 12 generated pages (see table)
+├── index.html, */    # 15 generated pages (see Pages)
 ├── css/style.css     # design system, components, icon + card standards (responsive)
 ├── js/main.js        # mobile nav, FAQ accordion, contact form
 ├── js/motion.js      # scroll reveals + micro-interactions (every page)
 ├── js/hero-motion.js # hero particle animation (assemble → clear → disperse)
 ├── assets/           # logo + source illustrations exported from Figma
 │   ├── cards/        # generated card images (rest + hover)
-│   └── blog/         # demo blog thumbnails (1200×675)
+│   └── team/         # team photos (640×640)
 └── README.md
 ```
 
 ## Before going live
 
-- **Contact form isn't connected.** It validates input and then tells visitors
-  honestly that online messages aren't on yet, pointing them to email — it
-  never pretends a message was sent. Wire `[data-contact-form]` in
-  `js/main.js` to your backend or a service like Formspree.
-- **Placeholder links (`#`)** — individual blog posts, case studies, and
-  Privacy Policy / Terms of Service pages don't exist yet.
-- **Placeholder content** — project names ("Project 01 · Web Portal"), job
-  openings, and all Lorem ipsum should be replaced with real content.
+- **Contact form has no server.** It validates, then opens the visitor's email app
+  with the message filled in. Wire `[data-contact-form]` in `js/main.js` to a
+  backend to receive messages directly.
+- **Waiting for real data** (left out, not faked): impact figures and more detail
+  per project, names of the two transit clients, descriptions for Mumbai Port Trust
+  and MRPL, usage figures per product, client logos, a 1200×630 share image.
 - **Illustrations.** Figma provides 4 dotted illustrations for 5 services, so
   one repeats. Mobile App and Event Management reuse the closest ones.
   Event Management's *card* uses the marketing art so it never sits next to
@@ -323,26 +298,16 @@ every page.
 - Body type is 18px (the Figma's 24px was sized for a 1512px artboard);
   everything else matches the design.
 
-## Content and SEO (content.js)
+## Content and SEO
 
-All page copy comes from **"Kaizen Website Full Content.docx"** and lives in
-`content.js` (plain text: `build.js` escapes it). Edit words there, then run
-`node build.js`.
-
-- **Pages:** Home, About, Products, Services, Work, Blog, Careers and Contact,
-  plus 5 product pages (`organisation-management-system.html`,
-  `restaurant-chain-management-software.html`, `agent-bandhu.html`,
-  `kaizen-events.html`, `automated-fare-collection.html`) and the 5 service
-  pages. Product elements: `illustrations/oms.js`, `restaurant.js`, `transit.js`
-  (Agent Bandhu uses `marketing`, Kaizen Events uses `event`).
-- **Every page `<head>`:** the document's meta title and description,
-  canonical URL (`SITE.url` + file), robots, Open Graph and Twitter cards, and
-  JSON-LD: Organization + WebSite (home), FAQPage (home, about, services,
-  products), SoftwareApplication (products), Service (services), JobPosting
-  (careers), ContactPage + LocalBusiness (contact), and BreadcrumbList.
-- **Also written:** `sitemap.xml` and `robots.txt`.
-- **Still placeholder:** Work case studies, Blog posts, About team names, and
-  `og:image` (uses the logo; add a 1200×630 share image for richer previews).
-- **Clean URLs:** the document lists URLs like `/products/agent-bandhu`; the
-  static files are flat `.html` pages. To serve clean URLs, add rewrites on the
-  host and change `pageUrl()` in build.js so canonicals match.
+- **Words:** `content.js` and `content-products.js` (plain text: `build.js` escapes
+  it). Edit there, then run `node build.js`.
+- **Every page `<head>`:** the document's meta title and description, keywords,
+  canonical URL, robots, Open Graph and Twitter cards, and JSON-LD: Organization +
+  WebSite (home), AboutPage, ItemList (products, sectors), SoftwareApplication,
+  FAQPage, Service, CreativeWork (work), JobPosting, ContactPage + LocalBusiness,
+  BreadcrumbList.
+- **Keywords:** each page's `keywords` is `[primary, ...secondary]`.
+  `node tools/seo-check.js` checks keyword coverage, titles, descriptions, H1s,
+  canonicals, broken links and placeholder text on every built page.
+- **Also written:** `sitemap.xml`, `robots.txt`, `vercel.json`.

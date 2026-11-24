@@ -30,6 +30,8 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8099;
 const TYPES = {
   ".html": "text/html; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".png": "image/png",
@@ -55,12 +57,14 @@ http
       return res.end("Forbidden");
     }
 
-    fs.readFile(file, (err, data) => {
+    // Clean URLs: /about → /about/index.html
+    const target = fs.existsSync(file) && fs.statSync(file).isDirectory() ? path.join(file, "index.html") : file;
+    fs.readFile(target, (err, data) => {
       if (err) {
         res.writeHead(404, { "Content-Type": "text/plain" });
         return res.end("404 Not Found");
       }
-      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+      res.writeHead(200, { "Content-Type": TYPES[path.extname(target)] || "application/octet-stream" });
       res.end(data);
     });
   })

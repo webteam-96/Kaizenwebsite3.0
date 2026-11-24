@@ -9,37 +9,33 @@
    Element sources (all in the illus.js primitive format):
      card:<key>   illustrations/<key>.js        (720×540 card illustrations)
      icon:<key>   illustrations/icons/<key>.js  (96×96 icon elements)
-     person:<badge>:<ring>  illustrations/hero/person.js (team member)
-     clients      illustrations/hero/clients.js (client logo wall)
      photo:<file> assets/team/<file> — a team member: the dots form a
                   halftone of the photo, then the real photo fades in
                   inside a ring that draws itself (640×640 square crop)
 
-   Captions: title + sub, shown while an element is clear. Names, roles and
-   team names marked "Lorem" are placeholders — replace with real content.
+   Captions: title + sub, shown while an element is clear.
    ===================================================================== */
 const IL = require("./illus.js");
-const person = require("./illustrations/hero/person.js");
+const C = require("./content.js");
 
 function load(src) {
-  const [kind, a, b] = src.split(":");
+  const [kind, a] = src.split(":");
   if (kind === "card") return IL.loadIllus(a);
   if (kind === "icon") return IL.loadIllus(`icons/${a}`);
-  if (kind === "person") return person(a, b);
-  if (kind === "clients") return IL.loadIllus("hero/clients");
   throw new Error(`unknown hero element "${src}"`);
 }
 
 const E = (src, t, s) => ({ src, t, s });
 
+// the seven products, shared by Home and Products
+const PRODUCT_SET = C.PRODUCTS.map((p) => E(`card:${p.illus}`, p.card, p.tagline));
+
+const SERVICE_CAPS = ["Performance, security, maintainability", "Android and iOS", "Approvals, follow-ups, data entry, reports", "Reliability, security, audit trails", "Your existing tools in one workflow", "From concept to a scalable product"];
+
 const SETS = {
   home: [
-    E("card:software", "Your Vision, Our Code", "Custom software development company in Mumbai"),
-    E("card:oms", "Organisation Management System", "One platform for your entire organisation"),
-    E("card:restaurant", "Restaurant Chain Management", "Every outlet. One screen."),
-    E("card:marketing", "Agent Bandhu", "WhatsApp automation that actually works"),
-    E("card:event", "Kaizen Events", "From registration to entry – handled"),
-    E("card:transit", "Automated Fare Collection", "Modern ticketing for modern transit"),
+    E("card:software", "Your Vision, Our Code", "Custom software development company in India"),
+    ...C.PRODUCTS.map((p) => E(`card:${p.illus}`, p.card, p.oneLine)),
     E("icon:users", "3 Lakh+ Active Users", "15+ years · 25+ projects"),
   ],
   about: [
@@ -48,49 +44,27 @@ const SETS = {
     E("photo:mukesh-dhole.jpg", "Mukesh Dhole", "Senior Software Developer"),
     E("icon:gear", "Software That Fits You", "No forced workflows, no generic modules"),
     E("icon:shield", "Government-Grade Code", "Data integrity, audit trails, reliability"),
-    E("icon:pin", "Always Reachable", "Based in Maharashtra, serving India"),
-    E("icon:users", "Support After Go-Live", "We maintain what we build"),
+    E("icon:rocket", "Seven Products of Our Own", "Deployed and actively used"),
+    E("icon:users", "Support After Go-Live", "We maintain the software we build"),
   ],
-  products: [
-    E("card:oms", "Organisation Management System", "Less Manual Work. More Visibility. Better Decisions."),
-    E("card:restaurant", "Restaurant Chain Management", "Less Wastage. More Control. Better Margins."),
-    E("card:marketing", "Agent Bandhu", "Your Sales Agent That Never Forgets."),
-    E("card:event", "Kaizen Events", "Easy Registration. Secure Payments. Fast QR Check-In."),
-    E("card:transit", "Automated Fare Collection", "Unified Ticketing. Digital Validation. Real-Time Visibility."),
-  ],
-  services: [
-    E("card:software", "Custom Software Development", "Built around your business"),
-    E("card:mobile", "Mobile App Development", "Android and iOS"),
-    E("card:event", "Event Registration & Management", "Registration, payments, QR check-in"),
-    E("card:web", "Enterprise Web Portals & Websites", "Built for performance and security"),
-    E("card:marketing", "Digital Marketing Services", "WhatsApp marketing automation"),
-  ],
-  work: [
-    E("card:web", "Project 01 · Web Portal", "Government"),
-    E("icon:users", "Project 02 · Member Platform", "Community"),
-    E("card:event", "Project 03 · Event Registration", "Events"),
-    E("card:mobile", "Project 04 · Mobile App", "Corporate"),
-    E("icon:chart", "Project 05 · Reporting Dashboard", "Enterprise"),
-    E("card:marketing", "Project 06 · Digital Campaign", "Marketing"),
-  ],
+  products: PRODUCT_SET,
+  services: C.SERVICES_PAGE.build.items.map(([, name, , , illus], i) => E(`card:${illus}`, name, SERVICE_CAPS[i])),
+  sectors: C.SECTORS.map((x) => E(`card:${x.illus}`, x.title, x.brief)),
+  work: C.PROJECTS.map((p) => E(`card:${p.illus}`, p.name, p.sector)),
   blog: [
     E("icon:bulb", "Insights", "Ideas from our team"),
     E("icon:code", "Engineering", "How we build software"),
-    E("icon:pen", "Design", "Designing for real users"),
-    E("icon:megaphone", "Marketing", "WhatsApp and digital marketing"),
-    E("icon:chart", "Case Study", "Real problems, real results"),
-    E("icon:globe", "News", "Updates from Kaizen Infotech"),
   ],
   careers: [
-    E("icon:megaphone", "Digital Marketing Executive", "Marketing · Thane West · Work from office"),
-    E("icon:chart", "Business Development Manager", "Sales · Thane West · Work from office"),
-    E("icon:users", "Relationship Manager", "Client Success · Thane West · Work from office"),
-    E("icon:code", "Live Systems From Month One", "Real products, real users"),
-    E("icon:bulb", "Life at Kaizen", "A small team where your growth is real"),
+    E("icon:megaphone", "Digital Marketing Executive", "Work from office"),
+    E("icon:chart", "Business Development Manager", "Work from office"),
+    E("icon:users", "Relationship Manager", "Work from office"),
+    E("icon:code", "Live Software From Month One", "Used by real users"),
+    E("icon:bulb", "A Small Team", "Your growth is real"),
   ],
   contact: [
-    E("icon:mail", "Email Us", "mayuresh.joshi@kaizeninfotech.com"),
-    E("icon:mobile", "Call Us", "+91 93724 30855"),
+    E("icon:mail", "Email Us", C.SITE.email),
+    E("icon:mobile", "Call Us", C.SITE.phone),
     E("icon:pin", "Visit Us", "Wagle Industrial Estate, Thane West, Maharashtra 400604"),
     E("icon:users", "Let's Build Something Together", "Tell us about your requirement"),
   ],

@@ -1,0 +1,95 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/products.html",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/sectors.html",
+      "destination": "/sectors",
+      "permanent": true
+    },
+    {
+      "source": "/work.html",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/careers.html",
+      "destination": "/careers",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/organisation-management-system.html",
+      "destination": "/products/oms",
+      "permanent": true
+    },
+    {
+      "source": "/restaurant-chain-management-software.html",
+      "destination": "/products/restaurant-software",
+      "permanent": true
+    },
+    {
+      "source": "/agent-bandhu.html",
+      "destination": "/products/agent-bandhu",
+      "permanent": true
+    },
+    {
+      "source": "/kaizen-events.html",
+      "destination": "/products/kaizen-events",
+      "permanent": true
+    },
+    {
+      "source": "/automated-fare-collection.html",
+      "destination": "/products/afc",
+      "permanent": true
+    },
+    {
+      "source": "/custom-software-development.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/mobile-app-development.html",
+      "destination": "/services#mobile-applications",
+      "permanent": true
+    },
+    {
+      "source": "/enterprise-web-portals.html",
+      "destination": "/services#enterprise-web-applications",
+      "permanent": true
+    },
+    {
+      "source": "/event-management.html",
+      "destination": "/products/kaizen-events",
+      "permanent": true
+    },
+    {
+      "source": "/digital-marketing.html",
+      "destination": "/products/agent-bandhu",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}

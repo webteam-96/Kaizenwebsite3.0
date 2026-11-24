@@ -56,10 +56,21 @@
         form.reportValidity();
         return;
       }
+      // No server yet: the message opens in the visitor's own email app, ready to send
+      var to = form.getAttribute("data-email");
+      var val = function (n) { return (form.elements[n] && form.elements[n].value || "").trim(); };
+      var body = [
+        "Name: " + val("name"),
+        val("company") ? "Company / Organisation: " + val("company") : "",
+        "Phone: " + val("phone"),
+        "Email: " + val("email"),
+        "Looking for: " + val("topic"),
+        "",
+        val("message")
+      ].filter(function (l, i) { return l || i === 5; }).join("\r\n");
+      window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Website enquiry: " + val("topic")) + "&body=" + encodeURIComponent(body);
       if (note) {
-        note.innerHTML =
-          'Thanks! Online messages aren\'t switched on yet — please email us at ' +
-          '<a href="mailto:mayuresh.joshi@kaizeninfotech.com">mayuresh.joshi@kaizeninfotech.com</a>.';
+        note.innerHTML = 'Your email app should now open with your message filled in – press Send there to reach us. If it does not open, write to <a href="mailto:' + to + '">' + to + "</a>.";
         note.hidden = false;
       }
     });

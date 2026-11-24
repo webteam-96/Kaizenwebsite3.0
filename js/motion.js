@@ -19,9 +19,11 @@
   // [selector, variant, stagger siblings?]
   var TARGETS = [
     [".hero-motion, .hero__art", "zoom", false],
-    [".breadcrumb, .eyebrow, .hero__title, .hero__text, .hero .btn-row, .page-hero .btn-row", "up", false],
+    [".breadcrumb, .eyebrow, .hero__title, .hero__tagline, .hero__text, .hero .btn-row, .page-hero .btn-row", "up", false],
     [".section-title, .cta__title, .cta__text, .cta .btn-row, .section-more", "up", false],
     [".lead, .prose", "up", false],
+    [".vm__item", "up", true],
+    [".anchor-nav li", "pop", true],
     [".clients li", "pop", true],
     [".stats__item", "up", true],
     [".work-showcase__intro, .work-showcase__all", "up", false],
