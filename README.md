@@ -23,18 +23,17 @@ No dependencies — just Node. Any static server works too (`npx serve .`).
 
 ## Pages
 
-15 pages, built to clean URLs (`<path>/index.html`; the map is `ROUTES` in `build.js`):
+22 pages, built to clean URLs (`<path>/index.html`; the map is `ROUTES` in `build.js`):
 
 | URL | Page |
 |-----|------|
 | `/` | Home |
 | `/products` + `/products/<slug>` | Products + 7 product pages (oms, restaurant-software, agent-bandhu, kaizen-events, afc, clinic-management, passenger-transport) |
 | `/services` | The document's six services, one anchor each |
-| `/sectors` | Six sectors |
-| `/work` | Projects by sector, products in use |
+| `/work` + `/work/<slug>` | Eight project case studies (from `content-work.js`, photos in `assets/work/`), products in use |
 | `/about`, `/careers`, `/contact` | |
 
-Navigation: Home · Products · Services · Sectors · Work · About · Careers · Contact.
+Navigation: Home · Products · Services · Work · About · Careers · Contact.
 Old flat files (`about.html`, …) redirect through `vercel.json`, which the build writes.
 The Blog page, menu item and footer link appear once `BLOG.posts` in `content.js` has a real post.
 
@@ -227,7 +226,7 @@ The animation pauses while off-screen or in a background tab. With
 instead of flying the dots.
 
 - `hero.js`: which elements each page shows, with captions. **About** shows team
-  photos (`photo:<file>`) and our values; Products, Sectors and Work come from
+  photos (`photo:<file>`) and our values; Products and Work come from
   `content.js`.
 - Elements reuse the same geometry as everywhere else: the card illustrations,
   and the icon elements.
@@ -300,11 +299,11 @@ every page.
 
 ## Content and SEO
 
-- **Words:** `content.js` and `content-products.js` (plain text: `build.js` escapes
+- **Words:** `content.js`, `content-products.js` and `content-work.js` (plain text: `build.js` escapes
   it). Edit there, then run `node build.js`.
 - **Every page `<head>`:** the document's meta title and description, keywords,
   canonical URL, robots, Open Graph and Twitter cards, and JSON-LD: Organization +
-  WebSite (home), AboutPage, ItemList (products, sectors), SoftwareApplication,
+  WebSite (home), AboutPage, ItemList (products), SoftwareApplication,
   FAQPage, Service, CreativeWork (work), JobPosting, ContactPage + LocalBusiness,
   BreadcrumbList.
 - **Keywords:** each page's `keywords` is `[primary, ...secondary]`.

@@ -30,13 +30,16 @@ const services = C.SERVICES_PAGE.build.items.map(([icon, title, text, id, illus]
 
 // Products — one page each
 const products = C.PRODUCTS.map((p) => ({ ...p, file: `${p.slug}.html` }));
+// Case studies — one page each (content-work.js)
+const num2 = (i) => String(i + 1).padStart(2, "0");
+const cases = C.PROJECTS.map((p, i) => ({ ...p, num: num2(i), file: `work-${p.slug}.html` }));
+const caseLink = (p) => ["Read Case Study", p.file];
 const hasBlog = C.BLOG.posts.length > 0; // the Blog appears once there is a real post
 
 const nav = [
   ["index.html", "Home", "home"],
   ["products.html", "Products", "products"],
   ["services.html", "Services", "services"],
-  ["sectors.html", "Sectors", "sectors"],
   ["work.html", "Work", "work"],
   ["about.html", "About", "about"],
   ...(hasBlog ? [["blog.html", "Blog", "blog"]] : []),
@@ -48,8 +51,9 @@ const nav = [
    Public URL of every page (the document's URL structure)
    --------------------------------------------------------------------- */
 const ROUTES = { "index.html": "" };
-["about", "products", "services", "sectors", "work", "blog", "careers", "contact"].forEach((k) => (ROUTES[`${k}.html`] = k));
+["about", "products", "services", "work", "blog", "careers", "contact"].forEach((k) => (ROUTES[`${k}.html`] = k));
 products.forEach((p) => (ROUTES[p.file] = `products/${p.slug}`));
+cases.forEach((p) => (ROUTES[p.file] = `work/${p.slug}`));
 
 /* ---------------------------------------------------------------------
    Text helpers
@@ -254,7 +258,6 @@ function footer() {
           <ul>
             <li><a href="about.html">About Us</a></li>
             <li><a href="work.html">Our Work</a></li>
-            <li><a href="sectors.html">Sectors</a></li>
 ${hasBlog ? '            <li><a href="blog.html">Blog</a></li>\n' : ""}            <li><a href="careers.html">Careers</a></li>
             <li><a href="contact.html">Contact</a></li>
           </ul>
@@ -584,20 +587,22 @@ ${cells}
 
 // Vision + mission, side by side
 function visionMission(...blocks) {
-  const cells = blocks
+  const lead = (b) => esc(b.lead).replace(esc(b.key), (m) => `<em class="vm__key">${m}</em>`);
+  const panels = blocks
     .map(
-      (b) => `        <article class="vm__item">
+      (b) => `      <article class="vm__panel vm__panel--${b.illus}">
+        <div class="vm__copy">
           <h2 class="section-title">${esc(b.title)}</h2>
-          <p class="vm__lead">${esc(b.lead)}</p>
+          <p class="vm__lead">${lead(b)}</p>
           <p class="vm__text">${esc(b.text)}</p>
-        </article>`
+        </div>
+        <div class="vm__art">${IL.illusSVG(IL.loadIllus(b.illus))}</div>
+      </article>`
     )
     .join("\n");
   return `  <section class="section">
-    <div class="container" style="max-width:1250px">
-      <div class="vm">
-${cells}
-      </div>
+    <div class="container vm">
+${panels}
     </div>
   </section>`;
 }
@@ -783,11 +788,11 @@ ${ticker()}
 
 ${cardSection(H.whatWeBuild.title, H.whatWeBuild.items.map(([title, href, illus, desc, more]) => ({ title, href, illus, desc, more })), false, { eyebrow: H.whatWeBuild.eyebrow, intro: H.whatWeBuild.text })}
 
-${workShowcase(C.PROJECTS, { title: H.work.title, intro: H.work.text, clients: true })}
+${workShowcase(cases, { title: H.work.title, intro: H.work.text, clients: true })}
 
 ${cardScroller(H.products.title, products.map((p) => ({ ...productItem(p), id: null })), { compact: true, eyebrow: H.products.eyebrow, intro: H.products.text, button: ["Explore All Products →", "products.html"] })}
 
-${featureGrid(H.sectors.title, C.SECTORS.map((x) => [x.icon, x.short, x.brief, `sectors.html#${x.id}`]), false, { light: true, eyebrow: H.sectors.eyebrow, intro: H.sectors.text, button: ["See All Sectors →", "sectors.html"] })}
+${featureGrid(H.sectors.title, C.SECTORS.map((x) => [x.icon, x.short, x.brief]), false, { light: true, eyebrow: H.sectors.eyebrow, intro: H.sectors.text })}
 
 ${steps("How We Work", H.steps, true, { scroll: true })}
 
@@ -876,23 +881,22 @@ ${footer()}`
   );
 }
 
-// Editorial rows (Work projects, Sectors): a drawn element beside a details
-// panel; rows flip sides. row = { id?, num, tag, title, paras, chips?, links, clients?, illus, href }
+// Editorial rows (Work projects): a drawn element beside a details
+// panel; rows flip sides. row = { id?, num, tag, place?, title, paras, chips?, links, illus, photo?, href }
 function caseRows(rows, { level = "h3" } = {}) {
   return rows
     .map((r, i) => {
       const chips = r.chips && r.chips.length ? `\n          <ul class="case__chips" aria-label="${esc(r.chipsLabel || "Highlights")}">${r.chips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
-      const clients = r.clients ? `\n          <p class="case__clients"><span>Known clients in this sector</span>${esc(r.clients.join("  |  "))}</p>` : "";
       const links = r.links.map(([label, href]) => `<a class="case__cta" href="${href}">${esc(label)} <span aria-hidden="true">→</span></a>`).join("\n            ");
       return `      <article class="case${i % 2 ? " case--flip" : ""}"${r.id ? ` id="${r.id}"` : ""}>
-        <a class="case__media case__media--illus" href="${r.links[0][1]}" tabindex="-1" aria-hidden="true">
-          ${IL.illusSVG(IL.loadIllus(r.illus))}
+        <a class="case__media case__media--illus${r.photo ? " case__media--photo" : ""}" href="${r.links[0][1]}" tabindex="-1" aria-hidden="true">
+          ${r.photo ? `<img src="${r.photo}" alt="" width="622" height="563" loading="lazy" decoding="async" />` : IL.illusSVG(IL.loadIllus(r.illus))}
           <span class="case__view">View</span>
         </a>
         <div class="case__body">
-          <div class="case__meta"><span class="case__num">${r.num}</span><span class="tag">${esc(r.tag)}</span></div>
+          <div class="case__meta"><span class="case__num">${r.num}</span><span class="tag">${esc(r.tag)}</span>${r.place ? `<span class="case__place">${esc(r.place)}</span>` : ""}</div>
           <${level} class="case__title">${esc(r.title)}</${level}>
-          ${r.paras.map((p) => `<p class="case__text">${esc(p)}</p>`).join("\n          ")}${chips}${clients}
+          ${r.paras.map((p) => `<p class="case__text">${esc(p)}</p>`).join("\n          ")}${chips}
           <div class="case__links">
             ${links}
           </div>
@@ -908,7 +912,6 @@ ${title ? `      <div>\n${sectionHead(title, { intro })}\n      </div>\n` : ""}$
     </div>
   </section>`;
 }
-const num2 = (i) => String(i + 1).padStart(2, "0");
 
 // Home "Our Work": an interactive project index. Every project gets its own row
 // (number, name, sector); the big stage beside the list shows the project in
@@ -916,19 +919,20 @@ const num2 = (i) => String(i + 1).padStart(2, "0");
 // through the projects: the index pins and each scroll step highlights the next
 // one (js/main.js). Small screens: each row is its own card.
 function workShowcase(rows, { title, intro, clients } = {}) {
-  const art = (key) => IL.illusSVG(IL.loadIllus(key));
+  // the project photo where there is one (transparent, so it sits on the light panel), else its drawing
+  const art = (r, cls) => (r.photo ? `<img class="${cls}" src="${r.photo}" alt="${esc(r.photoAlt || "")}" width="622" height="563" loading="lazy" decoding="async" />` : IL.illusSVG(IL.loadIllus(r.illus)));
   const chipSpans = (r) => r.chips.map((c) => `<span>${esc(c)}</span>`).join("");
   const items = rows
     .map(
       (r, i) => `        <li class="wi${i === 0 ? " is-active" : ""}" data-wi="${i}">
-          <a class="wi__link" href="${r.link[1]}">
+          <a class="wi__link" href="${r.file}">
             <span class="wi__num">${num2(i)}</span>
             <span class="wi__main">
               <span class="wi__head"><span class="wi__name">${esc(r.name)}</span><span class="wi__tag">${esc(r.sector)}</span></span>
               <span class="wi__more">
-                <span class="wi__photo">${art(r.illus)}</span>
-                <span class="wi__text">${esc(r.text)}</span>
-                <span class="wi__chips" aria-label="Highlights">${chipSpans(r)}</span>
+                <span class="wi__photo">${art(r, "wi__img")}</span>
+                <span class="wi__text">${esc(r.summary)}</span>
+$1<span class="wi__chips" aria-label="Highlights">${chipSpans(r)}</span>
               </span>
             </span>
             <span class="wi__arrow" aria-hidden="true">→</span>
@@ -939,13 +943,13 @@ function workShowcase(rows, { title, intro, clients } = {}) {
   const slides = rows
     .map(
       (r, i) => `          <figure class="ws__slide${i === 0 ? " is-active" : ""}" data-ws="${i}">
-            <div class="ws__art">${art(r.illus)}</div>
+            <div class="ws__art">${art(r, "ws__img")}</div>
             <figcaption class="ws__cap">
               <span class="ws__tag">${esc(r.sector)}</span>
               <span class="ws__name">${esc(r.name)}</span>
-              <span class="ws__text">${esc(r.text)}</span>
+              <span class="ws__text">${esc(r.summary)}</span>
               <span class="ws__chips">${chipSpans(r)}</span>
-              <span class="ws__cta">${esc(r.link[0])} <span aria-hidden="true">→</span></span>
+              <span class="ws__cta">Read Case Study <span aria-hidden="true">→</span></span>
             </figcaption>
           </figure>`
     )
@@ -963,13 +967,14 @@ function workShowcase(rows, { title, intro, clients } = {}) {
       ${clientList("clients--glass")}` : ""}
       <div class="work-scroll" data-work-scroll>
       <div class="work-index" data-work-index>
+        <div class="wi-rail" data-wi-rail>
         <ol class="work-index__list">
 ${items}
         </ol>
+        </div>
         <div class="work-stage" aria-hidden="true">
 ${slides}
           <div class="ws__count"><span class="ws__now" data-ws-now>01</span><span class="ws__of">/ ${num2(rows.length - 1)}</span></div>
-          <div class="ws__bar"><span data-ws-bar></span></div>
         </div>
       </div>
       </div>
@@ -980,7 +985,7 @@ ${slides}
 function work() {
   const W = C.WORK;
   const file = "work.html";
-  const rows = C.PROJECTS.map((p, i) => ({ num: num2(i), tag: p.sector, title: p.name, paras: [p.text, ...(p.impact ? [p.impact] : [])], chips: p.chips, links: [p.link], illus: p.illus }));
+  const rows = cases.map((p) => ({ id: p.slug, num: p.num, tag: p.sector, place: p.place, title: p.title, paras: [p.summary + ".", p.tagline], chips: p.chips, links: [caseLink(p)], illus: p.illus, photo: p.photo }));
   const inUse = W.inUse.map(([slug, text, scale]) => {
     const p = products.find((x) => x.slug === slug);
     return [p.icon, esc(p.name), esc(text), esc(scale || "View Product"), p.file];
@@ -993,7 +998,7 @@ function work() {
       keywords: W.keywords,
       schema: [
         webPage("CollectionPage", file, W.metaTitle, W.metaDesc),
-        ...C.PROJECTS.map((p) => ({ "@type": "CreativeWork", name: p.name, description: p.text, about: p.sector, creator: orgRef })),
+        { "@type": "ItemList", name: "Case studies", itemListElement: cases.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: pageUrl(p.file) })) },
         breadcrumbNode([["Our Work", file]]),
       ],
     }) +
@@ -1016,54 +1021,84 @@ ${footer()}`
   );
 }
 
-function sectors() {
-  const X = C.SECTORS_PAGE;
-  const file = "sectors.html";
-  const rows = C.SECTORS.map((x, i) => ({
-    id: x.id,
-    num: num2(i),
-    tag: x.short,
-    title: x.title,
-    paras: x.paras,
-    clients: x.clients,
-    illus: x.illus,
-    links: x.products.map(([label, slug]) => [label, slug.includes(".html") ? slug : `${slug}.html`]),
-  }));
+// Case study: hero with the project's drawing and key facts, then the document's
+// four chapters beside a sticky contents list (js/main.js marks the one in view).
+const CHAPTERS = [["about", "About the Project"], ["why", "Why This Was Needed"], ["built", "What Kaizen Infotech Built"], ["results", "Results and Recognition"]];
+const caseItem = (p) => ({ more: "Read Case Study", href: p.file, title: esc(p.name), illus: p.illus, desc: p.summary + ".", bullets: [p.place] });
+function caseStudyPage(p) {
+  const at = cases.indexOf(p);
+  const others = [1, 2, 3].map((d) => cases[(at + d) % cases.length]); // the next three, so every case study is linked
+  const facts = [["Client", p.client], ["Location", p.place], ["Platform", p.platform], ["Scale", p.scale]];
+  const chapters = CHAPTERS.map(
+    ([id, title], i) => `        <section class="cs__ch${id === "results" ? " cs__ch--results" : ""}" id="${id}" aria-labelledby="${id}-title">
+          <p class="cs__num">${num2(i)}</p>
+          <h2 class="cs__title" id="${id}-title">${esc(title)}</h2>
+          ${p[id].map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
+        </section>`
+  ).join("\n");
   return (
     head({
-      file,
-      title: X.metaTitle,
-      desc: X.metaDesc,
-      keywords: X.keywords,
+      file: p.file,
+      title: p.metaTitle,
+      desc: p.metaDesc,
+      keywords: p.keywords,
       schema: [
-        webPage("WebPage", file, X.metaTitle, X.metaDesc),
+        webPage("WebPage", p.file, p.metaTitle, p.metaDesc),
         {
-          "@type": "ItemList",
-          name: "Industries served by " + SITE.name,
-          itemListElement: C.SECTORS.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.title, description: x.paras[0], url: `${pageUrl(file)}#${x.id}` })),
+          "@type": "Article",
+          "@id": pageUrl(p.file) + "#case-study",
+          headline: p.title,
+          alternativeHeadline: p.tagline,
+          description: p.metaDesc,
+          articleSection: "Case Studies",
+          keywords: p.keywords.join(", "),
+          about: { "@type": "Organization", name: p.client },
+          image: SITE.url + p.photo,
+          inLanguage: "en-IN",
+          mainEntityOfPage: pageUrl(p.file),
+          author: orgRef,
+          publisher: orgRef,
         },
-        faqNode(X.faq),
-        breadcrumbNode([["Sectors", file]]),
+        breadcrumbNode([["Our Work", "work.html"], [p.name, p.file]]),
       ],
     }) +
     "\n" +
-    `${header("sectors")}
+    `${header("work")}
   <main>
-${pageHero({ current: "Sectors", eyebrow: esc(X.eyebrow), title: esc(X.h1), text: esc(X.text), buttons: [["btn--primary", "contact.html", "Talk to Us"], ["btn--ghost", "products.html", "Our Products"]], motion: "sectors", motionLabel: "Animated illustration of the sectors we serve" })}
-
-  <nav class="anchor-nav" aria-label="Sectors on this page">
     <div class="container">
-      <ul class="anchor-nav__list">
-${C.SECTORS.map((x) => `        <li><a href="#${x.id}">${esc(x.short)}</a></li>`).join("\n")}
-      </ul>
+      <p class="breadcrumb"><a class="light" href="work.html">Our Work /</a> <span class="current">${esc(p.name)}</span></p>
     </div>
-  </nav>
 
-${caseSection(null, null, rows, { level: "h2" })}
+    <section class="container hero cs-hero">
+      <div class="hero__art cs-hero__photo"><img src="${p.photo}" alt="${esc(p.photoAlt)}" width="622" height="563" fetchpriority="high" decoding="async" /></div>
+      <div>
+        <p class="eyebrow">Kaizen Infotech Case Study ${p.num} · ${esc(p.sector)}</p>
+        <h1 class="hero__title">${esc(p.title)}</h1>
+        <p class="hero__tagline">${esc(p.tagline)}</p>
+        <dl class="cs-facts">
+${facts.map(([k, v]) => `          <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("\n")}
+        </dl>
+      </div>
+    </section>
 
-${faqSection(X.faq, { title: "Sectors – Frequently Asked Questions", dark: true })}
+  <section class="section cs">
+    <div class="container cs__grid">
+      <nav class="cs__nav" aria-label="In this case study">
+        <p class="cs__nav-title">In this case study</p>
+        <ol>
+${CHAPTERS.map(([id, title], i) => `          <li><a href="#${id}"><span>${num2(i)}</span>${esc(title)}</a></li>`).join("\n")}
+        </ol>
+        <a class="cs__back" href="work.html"><span aria-hidden="true">←</span> All case studies</a>
+      </nav>
+      <article class="cs__body">
+${chapters}
+      </article>
+    </div>
+  </section>
 
-${cta(X.cta, { primary: ["Talk to Us", "contact.html"], secondary: ["Our Work", "work.html"] })}
+${cardSection("More Case Studies", others.map(caseItem), true)}
+
+${cta(`Building something like ${p.name}? Tell us what you need – we will tell you honestly if we can help, and how.`, { title: "Have a Project in Mind?", primary: ["Talk to Us", "contact.html"], secondary: ["All Case Studies", "work.html"] })}
   </main>
 ${footer()}`
   );
@@ -1331,13 +1366,13 @@ const pages = {
   "about.html": about(),
   "products.html": productsPage(),
   "services.html": servicesPage(),
-  "sectors.html": sectors(),
   "work.html": work(),
   ...(hasBlog ? { "blog.html": blog() } : {}),
   "careers.html": careers(),
   "contact.html": contact(),
 };
 products.forEach((p) => (pages[p.file] = productPage(p)));
+cases.forEach((p) => (pages[p.file] = caseStudyPage(p)));
 
 // Internal page names → clean URLs, and assets made relative to the page's folder
 function publish(file, html) {
@@ -1361,7 +1396,7 @@ for (const [file, html] of Object.entries(pages)) {
 
 // Search engines: every page in the sitemap, and robots.txt pointing at it
 const today = new Date().toISOString().slice(0, 10);
-const PRIORITY = { "index.html": "1.0", "products.html": "0.9", "services.html": "0.9", "sectors.html": "0.8" };
+const PRIORITY = { "index.html": "1.0", "products.html": "0.9", "services.html": "0.9" };
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(pages)
@@ -1374,7 +1409,7 @@ fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitem
 
 // Vercel: clean URLs without a trailing slash, and the old flat pages redirected
 const moved = Object.keys(pages)
-  .filter((f) => f !== "index.html" && !products.some((p) => p.file === f))
+  .filter((f) => f !== "index.html" && !products.some((p) => p.file === f) && !cases.some((p) => p.file === f))
   .map((f) => [`/${f}`, `/${ROUTES[f]}`]);
 products.forEach((p) => p.legacy && moved.push([`/${p.legacy}.html`, `/${ROUTES[p.file]}`]));
 // the former service pages: now sections of /services, or the product they describe
@@ -1385,7 +1420,9 @@ moved.push(
   ["/event-management.html", "/products/kaizen-events"],
   ["/digital-marketing.html", "/products/agent-bandhu"]
 );
-if (!hasBlog) moved.push(["/blog.html", "/"]);
-const redirects = moved.map(([source, destination]) => ({ source, destination, permanent: source !== "/blog.html" }));
+// pages taken down: back to the home page, not permanent, so they can return
+const gone = ["/sectors", "/sectors.html", ...(hasBlog ? [] : ["/blog.html"])];
+gone.forEach((g) => moved.push([g, "/"]));
+const redirects = moved.map(([source, destination]) => ({ source, destination, permanent: !gone.includes(source) }));
 fs.writeFileSync(path.join(OUT, "vercel.json"), JSON.stringify({ trailingSlash: false, redirects }, null, 2) + "\n", "utf8");
 console.log(`\n${Object.keys(pages).length} pages built, plus sitemap.xml, robots.txt and vercel.json.`);

@@ -355,26 +355,36 @@
 })();
 
 /* ---- Home "Our Work": project index, driven by scroll ----
-   Wide screens: the index pins under the header and the page scroll walks
-   through the projects one by one (highlighted row + stage photo, counter,
-   progress bar), then lets go. Screens too short to pin, phones, and
-   reduced motion: the project nearest the middle of the screen is
-   highlighted instead. Keyboard focus jumps to that project too. */
+   Wide screens: the section pins under the header at a fixed height and the
+   page scroll walks through every project. The position is eased (it glides
+   rather than jumps): the list slides inside its rail to keep the current
+   row in view, rows fade with their distance from it, the stage wipes to the
+   project's photo from the side you are scrolling towards and the counter rolls.
+   Micro-interactions: the stage photo tilts towards the pointer, clicking the
+   stage opens the current case study, clicking another row glides to it.
+   Screens too short to pin, phones and reduced motion: the project nearest
+   the middle of the screen is highlighted instead. */
 (function () {
   "use strict";
   var wrap = document.querySelector("[data-work-scroll]");
   var box = document.querySelector("[data-work-index]");
   if (!wrap || !box) return;
+  var rail = box.querySelector("[data-wi-rail]"), list = box.querySelector(".work-index__list");
   var rows = Array.prototype.slice.call(box.querySelectorAll(".wi"));
   var slides = Array.prototype.slice.call(box.querySelectorAll(".ws__slide"));
-  var now = box.querySelector("[data-ws-now]"), barBox = box.querySelector(".ws__bar");
+  var stage = box.querySelector(".work-stage");
+  var now = box.querySelector("[data-ws-now]");
   var header = document.querySelector(".site-header");
   var wide = window.matchMedia("(min-width: 961px)");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var n = rows.length, current = 0, pinned = false, step = 0, pinTop = 0, ticking = false;
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var n = rows.length, current = 0, pinned = false, step = 0, pinTop = 0;
+  var target = 0, pos = 0, raf = 0, centers = [], railH = 0, listH = 0;
 
   function show(i) {
     if (i === current) return;
+    var back = i < current;
+    box.classList.toggle("is-back", back); // sets where the next slide wipes in from
     rows[current].classList.remove("is-active");
     rows[i].classList.add("is-active");
     slides.forEach(function (s) { s.classList.remove("is-prev"); });
@@ -382,10 +392,44 @@
     slides[current].classList.add("is-prev");
     slides[i].classList.add("is-active");
     now.textContent = String(i + 1).padStart(2, "0");
-    now.classList.remove("is-tick");
-    void now.offsetWidth; // restart the tick animation
-    now.classList.add("is-tick");
+    now.classList.remove("is-tick", "is-tick-back");
+    void now.offsetWidth; // restart the roll
+    now.classList.add(back ? "is-tick-back" : "is-tick");
     current = i;
+  }
+
+  function paint() {
+    rows.forEach(function (r, i) { r.style.setProperty("--d", Math.min(3, Math.abs(i - pos)).toFixed(3)); });
+    if (!pinned) return;
+    var lo = Math.floor(pos), hi = Math.min(n - 1, lo + 1), c = centers[lo] + (centers[hi] - centers[lo]) * (pos - lo);
+    var y = Math.max(railH - listH, Math.min(0, railH / 2 - c));
+    list.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+    rail.style.setProperty("--mt", Math.min(56, -y).toFixed(0) + "px");
+    rail.style.setProperty("--mb", Math.min(56, y - (railH - listH)).toFixed(0) + "px");
+  }
+
+  function frame() {
+    raf = 0;
+    var d = target - pos;
+    pos = reduce || Math.abs(d) < 0.002 ? target : pos + d * 0.14;
+    paint();
+    show(Math.max(0, Math.min(n - 1, Math.round(pos))));
+    if (pos !== target) raf = requestAnimationFrame(frame);
+  }
+  function go() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  function read() {
+    if (pinned) {
+      target = Math.min(n - 1, Math.max(0, (pinTop - wrap.getBoundingClientRect().top) / step));
+    } else {
+      var mid = window.innerHeight * 0.5, best = 0, dist = Infinity;
+      rows.forEach(function (row, i) {
+        var r = row.getBoundingClientRect(), dd = Math.abs(r.top + r.height / 2 - mid);
+        if (dd < dist) { dist = dd; best = i; }
+      });
+      target = best;
+    }
+    go();
   }
 
   function layout() {
@@ -393,47 +437,59 @@
     wrap.style.height = "";
     box.classList.remove("is-pinned");
     box.style.top = "";
-    if (reduce || !wide.matches) return update();
-    var hh = header ? header.offsetHeight : 0, avail = window.innerHeight - hh, h = box.offsetHeight;
-    if (h + 32 > avail) return update(); // too short to pin: follow the middle of the screen
-    step = Math.max(200, Math.round(window.innerHeight * 0.42)); // scroll distance per project
+    box.style.removeProperty("--ws-h");
+    list.style.transform = "";
+    if (reduce || !wide.matches) return read();
+    var hh = header ? header.offsetHeight : 0, avail = window.innerHeight - hh;
+    if (avail < 500) return read(); // too short to pin: follow the middle of the screen
+    var h = Math.min(640, avail - 56);
+    box.style.setProperty("--ws-h", h + "px");
+    box.classList.add("is-pinned");
+    railH = rail.clientHeight;
+    listH = list.offsetHeight;
+    centers = rows.map(function (r) { return r.offsetTop + r.offsetHeight / 2; });
+    step = Math.max(220, Math.round(window.innerHeight * 0.36)); // scroll distance per project
     pinTop = hh + Math.round((avail - h) / 2);
     wrap.style.height = h + (n - 1) * step + "px";
     box.style.top = pinTop + "px";
-    box.classList.add("is-pinned");
     pinned = true;
-    update();
+    target = Math.min(n - 1, Math.max(0, (pinTop - wrap.getBoundingClientRect().top) / step));
+    pos = target; // no glide after a resize
+    paint();
+    show(Math.round(pos));
   }
 
-  function update() {
-    ticking = false;
-    var p;
-    if (pinned) {
-      p = Math.min(n - 1, Math.max(0, (pinTop - wrap.getBoundingClientRect().top) / step));
-      show(Math.min(n - 1, Math.round(p)));
-      barBox.style.setProperty("--ws-p", ((p + 1) / n) * 100 + "%");
-      return;
-    }
-    var mid = window.innerHeight * 0.5, best = 0, dist = Infinity;
-    rows.forEach(function (row, i) {
-      var r = row.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
-      if (d < dist) { dist = d; best = i; }
-    });
-    show(best);
-    barBox.style.setProperty("--ws-p", ((best + 1) / n) * 100 + "%");
-  }
+  // the page scroll position that shows project i
+  function yFor(i) { return window.scrollY + wrap.getBoundingClientRect().top - pinTop + i * step; }
 
-  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener("scroll", read, { passive: true });
   var rt;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
-  // keyboard: tabbing onto a project scrolls to its step, so scroll and highlight agree
   rows.forEach(function (row, i) {
+    // keyboard: tabbing onto a project scrolls to its step, so scroll and highlight agree
     row.addEventListener("focusin", function () {
-      if (!pinned) return show(i);
-      var y = window.scrollY + wrap.getBoundingClientRect().top - pinTop + i * step;
-      window.scrollTo({ top: y, behavior: "auto" });
+      if (!pinned) { target = i; return go(); }
+      window.scrollTo({ top: yFor(i), behavior: "auto" });
+    });
+    // mouse: a click on another row glides to it; a click on the current row opens it
+    row.querySelector("a").addEventListener("click", function (e) {
+      if (!pinned || i === current || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      window.scrollTo({ top: yFor(i), behavior: "smooth" });
     });
   });
+
+  // the stage: opens the current case study, and its photo leans towards the pointer
+  stage.addEventListener("click", function () { var a = rows[current].querySelector("a"); if (a) window.location.href = a.href; });
+  if (fine && !reduce) {
+    stage.addEventListener("pointermove", function (e) {
+      var r = stage.getBoundingClientRect();
+      stage.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      stage.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    });
+    stage.addEventListener("pointerleave", function () { stage.style.setProperty("--tx", 0); stage.style.setProperty("--ty", 0); });
+  }
+
   layout();
   window.addEventListener("load", layout); // photos and fonts can change the height
 })();
@@ -499,4 +555,21 @@
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 150); });
   layout();
   window.addEventListener("load", layout);
+})();
+
+/* Case studies: mark the chapter in view in the contents list */
+(function () {
+  "use strict";
+  var links = Array.prototype.slice.call(document.querySelectorAll(".cs__nav a[href^='#']"));
+  if (!links.length) return;
+  var chapters = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var line = window.innerHeight * 0.35, at = 0;
+    chapters.forEach(function (c, i) { if (c && c.getBoundingClientRect().top < line) at = i; });
+    links.forEach(function (a, i) { a.classList.toggle("is-current", i === at); if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
 })();

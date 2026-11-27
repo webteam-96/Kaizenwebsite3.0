@@ -3,7 +3,8 @@
    Source: "Kaizen Website Full Content - Updated.docx" (SEO + AEO + AI
    visibility revamp, November 2026). build.js renders this into the pages;
    edit the words here, not in the generated .html files. The seven products
-   live in content-products.js.
+   live in content-products.js; the Work page's case studies in content-work.js
+   (from "Kaizen_Work_Page.docx").
 
    Plain text only (no HTML): build.js escapes everything it inserts.
    Dashes in the source (" - ") are written as en dashes (" – ").
@@ -40,7 +41,7 @@ const SITE = {
     ["X", "https://x.com/infotech_kaizen"],
   ],
   twitter: "@infotech_kaizen",
-  clients: ["Rotary International", "Mumbai Port Trust", "Income Tax Department of India", "JITO", "MRPL", "Orion Gametes"],
+  clients: ["Rotary International Zones 4–8", "Mumbai Port Trust", "MRPL", "Income Tax Department of India", "JITO", "Orion Gametes", "AGNI Foundation", "Zfunds"],
 };
 SITE.addressLine = `${SITE.address.street}, ${SITE.address.locality}, ${SITE.address.region} ${SITE.address.postal}`;
 
@@ -74,78 +75,14 @@ const PRODUCTS_PAGE = {
   cta: "Tell us which of our software products fits your organisation and we will show you a demo.",
 };
 
-/* --------------------------------------------------------------- Sectors */
-const SECTORS_PAGE = {
-  metaTitle: "Industries We Serve | Kaizen Infotech Solutions Pvt. Ltd.",
-  metaDesc: "Kaizen Infotech Solutions Pvt. Ltd. builds enterprise software for government bodies, healthcare organisations, restaurant chains, transit operators, event organisers, and enterprises across India. 15+ years. 25+ projects delivered.",
-  keywords: ["enterprise software company India sectors", "industries we serve", "government software", "healthcare software", "hospitality software", "transit software", "event software"],
-  eyebrow: "Enterprise Software Company in India – Sectors We Serve",
-  h1: "Industries We Understand Deeply",
-  text: "Kaizen Infotech Solutions Pvt. Ltd. does not build generic software for every industry. We build software for industries we understand deeply – where we have delivered projects, solved real problems, and built products that are actively in use.",
-  faq: [
-    ["Which industries does Kaizen Infotech Solutions Pvt. Ltd. specialise in?", "We build software for government and public sector organisations, healthcare and clinic networks, restaurant and hospitality chains, transit and passenger transport operators, membership and event organisations, and enterprise businesses across sectors including real estate, manufacturing, and professional services."],
-    ["Does Kaizen Infotech Solutions Pvt. Ltd. only work with large organisations?", "No. We work with organisations of different sizes – from single-doctor clinics and small restaurant chains to government departments and large transit operators. The right fit is about the complexity of the problem, not the size of the organisation."],
-  ],
-  cta: "Tell us about your sector and the problem you need solved. We will tell you honestly if we can help – and how.",
-};
-// id = anchor on the sectors page; short = home card; products = [label, product slug | page link]
+/* ------------------------------------------------- Sectors (home section) */
 const SECTORS = [
-  {
-    id: "government", short: "Government", title: "Government and Public Sector", icon: "bank", illus: "government",
-    brief: "Audit trails, data integrity, and reliability under heavy concurrent usage.",
-    paras: [
-      "Software built for government must meet standards that most commercial software does not – audit trails on every action, data integrity at scale, compliance with regulatory requirements, and reliability under heavy concurrent usage.",
-      "We have delivered government-facing software across multiple projects, and the same rigour carries into everything we build.",
-    ],
-    products: [["Automated Fare Collection (AFC)", "afc"], ["Organisation Management System", "oms"], ["Custom Government Software", "services.html#government-software"]],
-    clients: ["Income Tax Department of India", "Mumbai Port Trust"],
-  },
-  {
-    id: "healthcare", short: "Healthcare", title: "Healthcare and Clinics", icon: "health", illus: "clinic",
-    brief: "Single clinics, multi-speciality setups, and multi-branch hospital networks.",
-    paras: [
-      "Healthcare organisations need software that handles patient data with precision – no errors in prescriptions, no lost lab reports, no billing discrepancies. The stakes are higher than in most industries.",
-      "Our Clinic Management System is built for this environment – single clinics, multi-speciality setups, and multi-branch hospital networks.",
-    ],
-    products: [["Clinic Management System", "clinic-management"]],
-  },
-  {
-    id: "hospitality", short: "Hospitality", title: "Hospitality and Food Service", icon: "dish", illus: "restaurant",
-    brief: "Restaurant chains and food service businesses of all sizes.",
-    paras: [
-      "Restaurant chains and food service businesses operate on thin margins. Wastage, billing errors, and disconnected delivery channels directly hit profitability. Software in this sector needs to work fast, accurately, and across multiple outlets simultaneously.",
-      "Our Restaurant Chain Management Software handles billing, inventory, kitchen display, delivery integration, and owner dashboards for chains of all sizes.",
-    ],
-    products: [["Restaurant Chain Management Software", "restaurant-software"]],
-  },
-  {
-    id: "transit", short: "Transit", title: "Transit and Transportation", icon: "bus", illus: "transit",
-    brief: "Metro, ropeway, bus and intercity transport operators.",
-    paras: [
-      "Transit operators manage high passenger volumes, complex fare structures, and infrastructure that cannot go down during operating hours. Software for this sector needs to be built for reliability first.",
-      "We have built both a fare collection system for metro and ropeway operators and a passenger transport management platform for bus and intercity transport operators.",
-    ],
-    products: [["Automated Fare Collection (AFC)", "afc"], ["Passenger Transport Management Platform", "passenger-transport"]],
-  },
-  {
-    id: "events", short: "Events", title: "Events and Membership Organisations", icon: "calendar", illus: "event",
-    brief: "Membership organisations, conference teams, and professional associations.",
-    paras: [
-      "Membership organisations, conference teams, and professional associations need software that handles large numbers of registrations, payments, and on-the-day check-in without failure. The event's reputation depends on it.",
-      "Kaizen Events has been used by Rotary International district events, JITO, and other large membership organisations across India.",
-    ],
-    products: [["Kaizen Events", "kaizen-events"]],
-    clients: ["Rotary International", "JITO"],
-  },
-  {
-    id: "enterprise", short: "Enterprise", title: "Enterprise and Corporate", icon: "office", illus: "oms",
-    brief: "Real estate, manufacturing, professional services, and other enterprise sectors.",
-    paras: [
-      "Growing enterprises reach a point where disconnected tools – CRM here, HR there, finance in spreadsheets – create operational blind spots. The solution is not more tools. It is one integrated platform.",
-      "Our Organisation Management System and custom enterprise software serve businesses across real estate, manufacturing, professional services, and other enterprise sectors.",
-    ],
-    products: [["Organisation Management System (OMS)", "oms"], ["Agent Bandhu", "agent-bandhu"], ["Custom Enterprise Software", "services.html#enterprise-web-applications"]],
-  },
+  { short: "Government", icon: "bank", brief: "Audit trails, data integrity, and reliability under heavy concurrent usage." },
+  { short: "Healthcare", icon: "health", brief: "Single clinics, multi-speciality setups, and multi-branch hospital networks." },
+  { short: "Hospitality", icon: "dish", brief: "Restaurant chains and food service businesses of all sizes." },
+  { short: "Transit", icon: "bus", brief: "Metro, ropeway, bus and intercity transport operators." },
+  { short: "Events", icon: "calendar", brief: "Membership organisations, conference teams, and professional associations." },
+  { short: "Enterprise", icon: "office", brief: "Real estate, manufacturing, professional services, and other enterprise sectors." },
 ];
 
 /* ------------------------------------------------------------------ Home */
@@ -178,7 +115,7 @@ const HOME = {
   },
   work: {
     title: "Trusted by Organisations That Cannot Afford to Get It Wrong",
-    text: "From the Income Tax Department of India to Rotary International District events to Mumbai Port Trust – our software runs where reliability is non-negotiable.",
+    text: "From the Income Tax Department of India to Rotary Zones 4–8 and Mumbai Port Trust – our software runs where reliability is non-negotiable.",
   },
   why: {
     eyebrow: "Why Kaizen",
@@ -201,7 +138,7 @@ const HOME = {
   faq: [
     ["What does Kaizen Infotech Solutions Pvt. Ltd. do?", "Kaizen Infotech Solutions Pvt. Ltd. is a custom software development company in India, based in Maharashtra. We build enterprise software, industry-specific products, and automation tools – business software solutions designed around the way Indian organisations work. In 15+ years we have delivered 25+ projects across government, enterprise, healthcare, and hospitality."],
     ["Where is Kaizen Infotech Solutions Pvt. Ltd. located?", `We are a software company near Mumbai. Our office is at ${SITE.addressLine}.`],
-    ["What industries does Kaizen Infotech Solutions Pvt. Ltd. serve?", SECTORS_PAGE.faq[0][1]],
+    ["What industries does Kaizen Infotech Solutions Pvt. Ltd. serve?", "We build software for government and public sector organisations, healthcare and clinic networks, restaurant and hospitality chains, transit and passenger transport operators, membership and event organisations, and enterprise businesses across sectors including real estate, manufacturing, and professional services."],
     ["What software products does Kaizen Infotech Solutions Pvt. Ltd. offer?", "We have built seven software products: Organisation Management System (OMS), Restaurant Chain Management Software, Agent Bandhu for WhatsApp automation, Kaizen Events, Automated Fare Collection (AFC), Clinic Management System, and Passenger Transport Management Platform."],
   ],
   cta: "Tell us what you need. Whether you have a detailed brief or just an idea, we will tell you honestly if we can help – and how.",
@@ -218,11 +155,15 @@ const ABOUT = {
   text: "Kaizen Infotech Solutions Pvt. Ltd. is a custom software development company in India, based in Thane near Mumbai, with 15+ years of experience as an enterprise software company for Indian businesses.",
   vision: {
     title: "Our Vision",
+    illus: "vision",
+    key: "software that fits the way it actually works", // highlighted inside lead
     lead: "A world where every organisation – regardless of size or sector – has access to software that fits the way it actually works, not software that forces it to work differently.",
     text: "We believe generic tools are a compromise. The right software is built around the specific problem, the specific team, and the specific way a business operates. That is what we are here to build.",
   },
   mission: {
     title: "Our Mission",
+    illus: "mission",
+    key: "measurable impact for Indian organisations", // highlighted inside lead
     lead: "To design and deliver enterprise software that creates measurable impact for Indian organisations – built from scratch, maintained with care, and held to the same standard of reliability we would expect from software we depend on ourselves.",
     text: "We do not build to spec and disappear. We build to last – and we stay involved long after go-live.",
   },
@@ -392,16 +333,17 @@ const CAREERS = {
 };
 
 /* ------------------------------------------------------------------ Work */
+const { WORK_DOC, PROJECTS } = require("./content-work.js");
 const WORK = {
-  metaTitle: "Our Work | Kaizen Infotech Solutions Pvt. Ltd. – 25+ Projects Delivered",
-  metaDesc: "Explore the work of Kaizen Infotech Solutions Pvt. Ltd. 25+ enterprise software projects delivered across government, healthcare, hospitality, transit, and membership sectors. 15+ years. 3 Lakh+ users on our platforms.",
-  // the document gives this page no keywords: portfolio searches
-  keywords: ["enterprise software projects India", "software portfolio", "government software projects", "Kaizen Infotech work"],
-  eyebrow: "Enterprise Software Projects Across India",
+  // the document's title says "100+ Software Projects"; its description and the rest of the site say 25+
+  metaTitle: "Our Work | Kaizen Infotech Solutions – 25+ Software Projects Delivered Across India and Globally",
+  metaDesc: WORK_DOC.metaDesc,
+  keywords: ["enterprise software projects India", "software case studies", "government software projects", "membership platform", "Kaizen Infotech work"],
+  eyebrow: "Software Projects Across India and Globally",
   h1: "25+ Projects. 7 Products. 15+ Years of Doing This.",
-  text: "Kaizen Infotech Solutions Pvt. Ltd. has built software for government departments, hospital chains, restaurant chains, transit operators, membership organisations, and enterprises. Here is a cross-section of that work.",
-  title: "Work by Sector",
-  intro: "Government software projects, healthcare, transit, and events – a cross-section of our software portfolio.",
+  text: "Kaizen Infotech Solutions Pvt. Ltd. has built enterprise software for government departments, port authorities, membership organisations, healthcare platforms, and global community networks – across India and internationally. Here are eight of those projects in full.",
+  title: "Project Case Studies",
+  intro: "Eight enterprise software projects, from Rotary Zones to the Income Tax Department of India: the problem, what we built, and what changed.",
   inUseTitle: "Products Actively in Use",
   inUseText: "Beyond custom projects, our seven software products are deployed and actively used by organisations across India.",
   // [product slug, deployed for, scale (only where the document gives a figure)]
@@ -417,17 +359,6 @@ const WORK = {
   clientsTitle: "Trusted by Organisations That Cannot Afford to Get It Wrong",
 };
 
-// Real projects from the document's Work page. Add impact: "…" to a project once
-// the figure is confirmed, and new projects once a description is supplied.
-const PROJECTS = [
-  { name: "Income Tax Department of India", sector: "Government", illus: "government", text: "Custom software platform for internal operations.", chips: ["Custom software", "Internal operations"], link: ["Government Software", "sectors.html#government"] },
-  { name: "Orion Gametes", sector: "Healthcare", illus: "clinic", text: "Clinic Management System deployment for a multi-location healthcare organisation.", chips: ["Clinic Management System", "Multi-location"], link: ["Clinic Management System", "clinic-management.html"] },
-  { name: "Metro and Ropeway Fare Collection", sector: "Transit", illus: "transit", text: "Automated Fare Collection system for metro and ropeway operations.", chips: ["Unified ticketing", "QR validation", "Footfall tracking"], link: ["Automated Fare Collection", "afc.html"] },
-  { name: "Passenger Transport Operations", sector: "Transport", illus: "transport", text: "Passenger Transport Management Platform deployment.", chips: ["Digital ticketing", "Driver app", "Fleet tracking"], link: ["Passenger Transport Platform", "passenger-transport.html"] },
-  { name: "Rotary International", sector: "Membership", illus: "event", text: "Kaizen Events platform deployed for district-level conferences and membership events.", chips: ["Online registration", "Secure payments", "QR check-in"], link: ["Kaizen Events", "kaizen-events.html"] },
-  { name: "JITO", sector: "Events", illus: "mobile", text: "Event registration and QR check-in for large membership gatherings.", chips: ["Event registration", "QR check-in"], link: ["Kaizen Events", "kaizen-events.html"] },
-];
-
 /* ------------------------------------------------------------------ Blog */
 // The Blog page, its menu item and its footer link appear once there is a real
 // post here: { title, text, tag, img, alt, href }. Thumbnails: 16:9, 1200×675.
@@ -438,4 +369,4 @@ const BLOG = {
   posts: [],
 };
 
-module.exports = { SITE, STATS, WORK_STATS, HOME, ABOUT, SERVICES_PAGE, PRODUCTS_PAGE, PRODUCTS, productBySlug, SECTORS_PAGE, SECTORS, CONTACT, CAREERS, WORK, PROJECTS, BLOG };
+module.exports = { SITE, STATS, WORK_STATS, HOME, ABOUT, SERVICES_PAGE, PRODUCTS_PAGE, PRODUCTS, productBySlug, SECTORS, CONTACT, CAREERS, WORK, PROJECTS, BLOG };

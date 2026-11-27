@@ -17,11 +17,6 @@
       "permanent": true
     },
     {
-      "source": "/sectors.html",
-      "destination": "/sectors",
-      "permanent": true
-    },
-    {
       "source": "/work.html",
       "destination": "/work",
       "permanent": true
@@ -85,6 +80,16 @@
       "source": "/digital-marketing.html",
       "destination": "/products/agent-bandhu",
       "permanent": true
+    },
+    {
+      "source": "/sectors",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/sectors.html",
+      "destination": "/",
+      "permanent": false
     },
     {
       "source": "/blog.html",

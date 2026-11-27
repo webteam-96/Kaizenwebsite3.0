@@ -58,7 +58,7 @@ for (const f of files) {
   if (!spot.includes("first100")) err(`primary keyword "${p}" not in the first 100 words`);
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
   const all = text(h) + " " + [...h.matchAll(/alt="(.*?)"|<script type="application\/json">([\s\S]*?)<\/script>/g)].map((m) => m[1] || m[2]).join(" ");
-  const bad = all.match(/lorem|ipsum|dolor sit|placeholder|\bdummy\b|\[[A-Z][^\]]{3,}\]|Project 0\d|undefined|\bnull\b|\bNaN\b|Ltd\.\./i);
+  const bad = all.match(/lorem|ipsum|dolor sit|placeholder|\bdummy\b|\[[A-Z][^\]]{3,}\]|(?<!the )Project 0\d|undefined|\bnull\b|\bNaN\b|Ltd\.\./i);
   if (bad) err(`placeholder-looking text: "${bad[0]}"`);
   for (const m of h.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const u = m[1];

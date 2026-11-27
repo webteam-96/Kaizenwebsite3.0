@@ -8,7 +8,7 @@
      .illus__line  HOVER — thick solid strokes that draw themselves in
 
    Geometry lives in illustrations/<key>.js:
-     module.exports = { key, dot, pitch, thick?, frame?, groups: [{ color, only?, prims: [...] }] }
+     module.exports = { key, dot, pitch, thick?, frame?, groups: [{ color, only?, cls?, prims: [...] }] }
    frame: { w, h } — defaults to the 720×540 card frame; icon elements
           (illustrations/icons/<name>.js) use a 96×96 frame.
    color: navy | blue | light | red | darkred
@@ -16,6 +16,7 @@
                     rebuild a dense dotted fill such as a solid gear or bezel)
           "hover" — drawn only in the thick-line hover state
           omitted — drawn in both
+   cls:   optional class on the group, so CSS can move that part on its own
    prims (frame px, y down; angles in degrees, 0 = right, 90 = down):
      ["line", x1, y1, x2, y2]
      ["poly", [[x, y], ...]]            open polyline
@@ -148,7 +149,7 @@ function illusSVG(def) {
       .filter((g) => inLayer(g, name))
       .map((g) => {
         if (!COLORS[g.color]) throw new Error(`${def.key}: unknown colour "${g.color}"`);
-        return `<g stroke="${COLORS[g.color]}">` + g.prims.map((p) => `<path d="${pathD(p)}"${extra}/>`).join("") + `</g>`;
+        return `<g stroke="${COLORS[g.color]}"${g.cls ? ` class="${g.cls}"` : ""}>` + g.prims.map((p) => `<path d="${pathD(p)}"${extra}/>`).join("") + `</g>`;
       })
       .join("") +
     `</g>`;

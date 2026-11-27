@@ -22,7 +22,7 @@
     [".breadcrumb, .eyebrow, .hero__title, .hero__tagline, .hero__text, .hero .btn-row, .page-hero .btn-row", "up", false],
     [".section-title, .cta__title, .cta__text, .cta .btn-row, .section-more", "up", false],
     [".lead, .prose", "up", false],
-    [".vm__item", "up", true],
+    [".vm__panel", "rise", false],
     [".anchor-nav li", "pop", true],
     [".clients li", "pop", true],
     [".stats__item", "up", true],
@@ -31,6 +31,8 @@
     [".work-stage", "zoom", false],
     [".case__media", "wipe", false],
     [".case__body > *", "up", true],
+    [".cs-facts > div", "up", true],
+    [".cs__ch", "up", false],
     [".card:not(.hscroll .card)", "rise", true], // the products scroller runs its own entrance (section 5)
     [".feature", "rise", true],
     [".step:not(.steps-scroll .step)", "rise", true], // the home process lights up on scroll (js/main.js)

@@ -49,7 +49,6 @@ const SETS = {
   ],
   products: PRODUCT_SET,
   services: C.SERVICES_PAGE.build.items.map(([, name, , , illus], i) => E(`card:${illus}`, name, SERVICE_CAPS[i])),
-  sectors: C.SECTORS.map((x) => E(`card:${x.illus}`, x.title, x.brief)),
   work: C.PROJECTS.map((p) => E(`card:${p.illus}`, p.name, p.sector)),
   blog: [
     E("icon:bulb", "Insights", "Ideas from our team"),
