@@ -48,14 +48,8 @@ SITE.addressLine = `${SITE.address.street}, ${SITE.address.locality}, ${SITE.add
 // Counters (Home: three; Work adds Products). [figure, label, detail]
 const STATS = [
   ["15+", "Years", "Of enterprise software built for Indian businesses"],
-  ["25+", "Projects", "Delivered across government, enterprise, healthcare, and hospitality"],
-  ["3 Lakh+", "Users", "Active users across all deployed platforms"],
-];
-const WORK_STATS = [
-  ["15+", "Years", "Of enterprise software built for Indian businesses"],
-  ["25+", "Projects", "Delivered across government, healthcare, hospitality, transit, and enterprise"],
-  ["7", "Products", "Industry-specific software products actively deployed"],
-  ["3 Lakh+", "Users", "Active users across all deployed platforms"],
+  ["100+", "Projects", "Delivered across government, enterprise, healthcare, and hospitality"],
+  ["3Mn+", "Users", "Active users across all deployed platforms"],
 ];
 
 /* -------------------------------------------------------------- Products */
@@ -88,7 +82,7 @@ const SECTORS = [
 /* ------------------------------------------------------------------ Home */
 const HOME = {
   metaTitle: "Custom Software Development Company in India | Kaizen Infotech Solutions Pvt. Ltd.",
-  metaDesc: "Kaizen Infotech Solutions Pvt. Ltd. builds enterprise software, automation tools, and industry-specific products for Indian businesses. 15+ years. 25+ projects. 3 Lakh+ users. Your Vision, Our Code.",
+  metaDesc: "Kaizen Infotech Solutions Pvt. Ltd. builds enterprise software, automation tools, and industry-specific products for Indian businesses. 15+ years. 100+ projects. 3Mn+ users. Your Vision, Our Code.",
   keywords: ["custom software development company India", "enterprise software India", "software company Mumbai", "business software solutions India"],
   eyebrow: "Custom Software Development Company in India",
   h1: "Your Vision, Our Code",
@@ -136,7 +130,7 @@ const HOME = {
     ["users", "Support", "We maintain what we build. Bug fixes, updates, and new features – we are a call away."],
   ],
   faq: [
-    ["What does Kaizen Infotech Solutions Pvt. Ltd. do?", "Kaizen Infotech Solutions Pvt. Ltd. is a custom software development company in India, based in Maharashtra. We build enterprise software, industry-specific products, and automation tools – business software solutions designed around the way Indian organisations work. In 15+ years we have delivered 25+ projects across government, enterprise, healthcare, and hospitality."],
+    ["What does Kaizen Infotech Solutions Pvt. Ltd. do?", "Kaizen Infotech Solutions Pvt. Ltd. is a custom software development company in India, based in Maharashtra. We build enterprise software, industry-specific products, and automation tools – business software solutions designed around the way Indian organisations work. In 15+ years we have delivered 100+ projects across government, enterprise, healthcare, and hospitality."],
     ["Where is Kaizen Infotech Solutions Pvt. Ltd. located?", `We are a software company near Mumbai. Our office is at ${SITE.addressLine}.`],
     ["What industries does Kaizen Infotech Solutions Pvt. Ltd. serve?", "We build software for government and public sector organisations, healthcare and clinic networks, restaurant and hospitality chains, transit and passenger transport operators, membership and event organisations, and enterprise businesses across sectors including real estate, manufacturing, and professional services."],
     ["What software products does Kaizen Infotech Solutions Pvt. Ltd. offer?", "We have built seven software products: Organisation Management System (OMS), Restaurant Chain Management Software, Agent Bandhu for WhatsApp automation, Kaizen Events, Automated Fare Collection (AFC), Clinic Management System, and Passenger Transport Management Platform."],
@@ -173,7 +167,7 @@ const ABOUT = {
       ["bulb", "How It Started", "Kaizen Infotech Solutions Pvt. Ltd. was founded with a mission to build enterprise software that works for Indian businesses the way Indian businesses actually operate – not generic, not forced, not foreign."],
       ["shield", "First Government Deployment", "Our first major government project was a turning point. It proved we could build software that meets the reliability, audit, and accountability standards of public sector organisations – and we have been doing it ever since."],
       ["rocket", "Building Our Own Products", "We stopped just building for others. We identified gaps in specific industries and built our own software products – seven to date – deployed and actively used across government, healthcare, hospitality, transit, and events."],
-      ["chart", "Where We Stand Today", "25+ projects delivered. 7 software products built and deployed. 3 lakh+ active users on our platforms. Clients across government, healthcare, hospitality, transit, and membership organisations across India."],
+      ["chart", "Where We Stand Today", "100+ projects delivered. 7 software products built and deployed. 3Mn+ active users on our platforms. Clients across government, healthcare, hospitality, transit, and membership organisations across India."],
     ],
   },
   why: {
@@ -335,12 +329,11 @@ const CAREERS = {
 /* ------------------------------------------------------------------ Work */
 const { WORK_DOC, PROJECTS } = require("./content-work.js");
 const WORK = {
-  // the document's title says "100+ Software Projects"; its description and the rest of the site say 25+
-  metaTitle: "Our Work | Kaizen Infotech Solutions – 25+ Software Projects Delivered Across India and Globally",
+  metaTitle: "Our Work | Kaizen Infotech Solutions – 100+ Software Projects Delivered Across India and Globally",
   metaDesc: WORK_DOC.metaDesc,
   keywords: ["enterprise software projects India", "software case studies", "government software projects", "membership platform", "Kaizen Infotech work"],
   eyebrow: "Software Projects Across India and Globally",
-  h1: "25+ Projects. 7 Products. 15+ Years of Doing This.",
+  h1: "100+ Projects. 15+ Years of Doing This.",
   text: "Kaizen Infotech Solutions Pvt. Ltd. has built enterprise software for government departments, port authorities, membership organisations, healthcare platforms, and global community networks – across India and internationally. Here are eight of those projects in full.",
   title: "Project Case Studies",
   intro: "Eight enterprise software projects, from Rotary Zones to the Income Tax Department of India: the problem, what we built, and what changed.",
@@ -369,4 +362,4 @@ const BLOG = {
   posts: [],
 };
 
-module.exports = { SITE, STATS, WORK_STATS, HOME, ABOUT, SERVICES_PAGE, PRODUCTS_PAGE, PRODUCTS, productBySlug, SECTORS, CONTACT, CAREERS, WORK, PROJECTS, BLOG };
+module.exports = { SITE, STATS, HOME, ABOUT, SERVICES_PAGE, PRODUCTS_PAGE, PRODUCTS, productBySlug, SECTORS, CONTACT, CAREERS, WORK, PROJECTS, BLOG };

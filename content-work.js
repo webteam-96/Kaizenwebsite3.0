@@ -6,7 +6,7 @@
    screenshot composite (622×563, transparent), from the previous site build. */
 const WORK_DOC = {
   "metaTitle": "Our Work | Kaizen Infotech Solutions - 100+ Software Projects Delivered Across India and Globally",
-  "metaDesc": "Kaizen Infotech Solutions Pvt. Ltd. has built 25+ enterprise software solutions for government departments, port authorities, membership organisations, healthcare platforms, and global community networks across India and internationally – from Rotary Zones to the Income Tax Department of India."
+  "metaDesc": "Kaizen Infotech Solutions Pvt. Ltd. has built 100+ enterprise software solutions for government departments, port authorities, membership organisations, healthcare platforms, and global community networks across India and internationally – from Rotary Zones to the Income Tax Department of India."
 };
 
 const PROJECTS = [

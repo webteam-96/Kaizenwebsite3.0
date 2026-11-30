@@ -391,10 +391,12 @@
     slides[current].classList.remove("is-active");
     slides[current].classList.add("is-prev");
     slides[i].classList.add("is-active");
-    now.textContent = String(i + 1).padStart(2, "0");
-    now.classList.remove("is-tick", "is-tick-back");
-    void now.offsetWidth; // restart the roll
-    now.classList.add(back ? "is-tick-back" : "is-tick");
+    if (now) {
+      now.textContent = String(i + 1).padStart(2, "0");
+      now.classList.remove("is-tick", "is-tick-back");
+      void now.offsetWidth; // restart the roll
+      now.classList.add(back ? "is-tick-back" : "is-tick");
+    }
     current = i;
   }
 
@@ -572,4 +574,70 @@
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
+})();
+
+/* ---- Work: case studies deck ----
+   Wide, tall screens (the CSS makes the cards sticky there): as the next card
+   slides up over a card, the covered one shrinks and dims; each card's content
+   staggers in as it arrives; the photo drifts against the scroll and leans
+   towards the pointer; the side index lights the card in view. Elsewhere only the stagger and the index run. Reduced motion: none. */
+(function () {
+  "use strict";
+  var deck = document.querySelector("[data-cdeck]");
+  if (!deck) return;
+  var cards = Array.prototype.slice.call(deck.querySelectorAll("[data-cd]"));
+  var marks = Array.prototype.slice.call(deck.querySelectorAll(".cd__mark"));
+  var links = Array.prototype.slice.call(deck.querySelectorAll("[data-cd-link]"));
+  var now = deck.querySelector("[data-cd-now]");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var stackMq = window.matchMedia("(min-width: 961px) and (min-height: 640px)");
+  var n = cards.length, active = -1, ticking = false;
+  if (!reduce) deck.classList.add("is-live"); // content waits for its card to arrive
+
+  function update() {
+    ticking = false;
+    var vh = window.innerHeight, stack = stackMq.matches && !reduce, at = 0;
+    cards.forEach(function (card, i) {
+      var r = card.getBoundingClientRect();
+      if (!card.classList.contains("is-on") && r.top < vh * 0.72) card.classList.add("is-on");
+      if (marks[i].getBoundingClientRect().top < vh * 0.5) at = i;
+      var inner = card.firstElementChild, s = 1, dim = 0, py = 0;
+      if (stack) {
+        var next = cards[i + 1];
+        if (next) {
+          var cover = Math.min(1, Math.max(0, (r.bottom - next.getBoundingClientRect().top) / r.height));
+          s = 1 - cover * 0.07;
+          dim = cover * 0.55;
+        }
+        py = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh)) * -24;
+      }
+      inner.style.setProperty("--s", s.toFixed(4));
+      inner.style.setProperty("--dim", dim.toFixed(3));
+      inner.style.setProperty("--py", py.toFixed(1) + "px");
+    });
+    if (at !== active) {
+      active = at;
+      links.forEach(function (a, i) {
+        a.classList.toggle("is-current", i === at);
+        if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+      if (now) now.textContent = String(at + 1).padStart(2, "0");
+    }
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", req, { passive: true });
+  window.addEventListener("resize", req);
+  update();
+
+  // the photo leans towards the pointer
+  if (fine && !reduce) cards.forEach(function (card) {
+    var media = card.querySelector(".cd__media");
+    media.addEventListener("pointermove", function (e) {
+      var r = media.getBoundingClientRect();
+      media.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      media.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    });
+    media.addEventListener("pointerleave", function () { media.style.setProperty("--tx", 0); media.style.setProperty("--ty", 0); });
+  });
 })();

@@ -33,7 +33,6 @@ const products = C.PRODUCTS.map((p) => ({ ...p, file: `${p.slug}.html` }));
 // Case studies — one page each (content-work.js)
 const num2 = (i) => String(i + 1).padStart(2, "0");
 const cases = C.PROJECTS.map((p, i) => ({ ...p, num: num2(i), file: `work-${p.slug}.html` }));
-const caseLink = (p) => ["Read Case Study", p.file];
 const hasBlog = C.BLOG.posts.length > 0; // the Blog appears once there is a real post
 
 const nav = [
@@ -559,7 +558,6 @@ function steps(title, items, dark = false, { scroll = false } = {}) {
     .map(
       ([icon, t, text], i) => `        <li class="step">
           <div class="step__ic">${picon(icon)}</div>
-          <span class="step__num">${String(i + 1).padStart(2, "0")}</span>
           <h3>${esc(t)}</h3>
           <p>${esc(text)}</p>
         </li>`
@@ -881,34 +879,51 @@ ${footer()}`
   );
 }
 
-// Editorial rows (Work projects): a drawn element beside a details
-// panel; rows flip sides. row = { id?, num, tag, place?, title, paras, chips?, links, illus, photo?, href }
-function caseRows(rows, { level = "h3" } = {}) {
-  return rows
-    .map((r, i) => {
-      const chips = r.chips && r.chips.length ? `\n          <ul class="case__chips" aria-label="${esc(r.chipsLabel || "Highlights")}">${r.chips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
-      const links = r.links.map(([label, href]) => `<a class="case__cta" href="${href}">${esc(label)} <span aria-hidden="true">→</span></a>`).join("\n            ");
-      return `      <article class="case${i % 2 ? " case--flip" : ""}"${r.id ? ` id="${r.id}"` : ""}>
-        <a class="case__media case__media--illus${r.photo ? " case__media--photo" : ""}" href="${r.links[0][1]}" tabindex="-1" aria-hidden="true">
-          ${r.photo ? `<img src="${r.photo}" alt="" width="622" height="563" loading="lazy" decoding="async" />` : IL.illusSVG(IL.loadIllus(r.illus))}
-          <span class="case__view">View</span>
-        </a>
-        <div class="case__body">
-          <div class="case__meta"><span class="case__num">${r.num}</span><span class="tag">${esc(r.tag)}</span>${r.place ? `<span class="case__place">${esc(r.place)}</span>` : ""}</div>
-          <${level} class="case__title">${esc(r.title)}</${level}>
-          ${r.paras.map((p) => `<p class="case__text">${esc(p)}</p>`).join("\n          ")}${chips}
-          <div class="case__links">
-            ${links}
+// Work: the case studies as a deck of cards. On wide, tall screens each card
+// sticks under the header and the next one slides up over it (js/main.js
+// shrinks and dims the covered card, staggers each card's content in and
+// lights the side index). Elsewhere they are plain stacked cards.
+// Each card has a static marker carrying its anchor, so #slug links land on
+// the card's resting place without any script.
+function caseDeck(title, intro, items) {
+  const cards = items
+    .map((p, i) => {
+      const facts = [["Platform", p.platform], ["Scale", p.scale]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+      return `        <span class="cd__mark" id="${p.slug}" style="--i:${i}"></span>
+        <article class="cd cd--${i % 2 ? "light" : "dark"}" style="--i:${i}" data-cd aria-labelledby="cd-${p.slug}">
+          <div class="cd__inner">
+            <div class="cd__body">
+              <div class="cd__meta"><span class="cd__tag">${esc(p.sector)}</span><span class="cd__place">${esc(p.place)}</span></div>
+              <h3 class="cd__title" id="cd-${p.slug}"><a href="${p.file}">${esc(p.name)}</a></h3>
+              <p class="cd__client">${esc(p.client)}</p>
+              <p class="cd__text">${esc(p.summary)}.</p>
+              <dl class="cd__facts">${facts}</dl>
+              <ul class="cd__chips" aria-label="Highlights">${p.chips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+              <a class="cd__cta" href="${p.file}" aria-label="Read the ${esc(p.name)} case study"><span>Read Case Study</span><span class="cd__arrow" aria-hidden="true">→</span></a>
+            </div>
+            <a class="cd__media" href="${p.file}" tabindex="-1" aria-hidden="true">
+              <img src="${p.photo}" alt="" width="622" height="563" loading="${i < 2 ? "eager" : "lazy"}" decoding="async" />
+            </a>
           </div>
-        </div>
-      </article>`;
+        </article>`;
     })
     .join("\n");
-}
-function caseSection(title, intro, rows, opts) {
-  return `  <section class="section cases">
-    <div class="container" style="max-width:1250px">
-${title ? `      <div>\n${sectionHead(title, { intro })}\n      </div>\n` : ""}${caseRows(rows, opts)}
+  const index = items.map((p, i) => `          <li><a href="#${p.slug}" data-cd-link="${i}">${esc(p.name)}</a></li>`).join("\n");
+  return `  <section class="section cdeck" data-cdeck aria-labelledby="cdeck-title">
+    <div class="container cdeck__head">
+      <p class="eyebrow" style="text-align:center">Case Studies</p>
+      <h2 class="section-title section-title--center" id="cdeck-title">${esc(title)}</h2>
+      <p class="lead section-intro section-intro--center">${esc(intro)}</p>
+    </div>
+    <div class="container cdeck__wrap">
+      <nav class="cdeck__index" aria-label="Case studies on this page">
+        <ol>
+${index}
+        </ol>
+      </nav>
+      <div class="cdeck__list">
+${cards}
+      </div>
     </div>
   </section>`;
 }
@@ -926,7 +941,6 @@ function workShowcase(rows, { title, intro, clients } = {}) {
     .map(
       (r, i) => `        <li class="wi${i === 0 ? " is-active" : ""}" data-wi="${i}">
           <a class="wi__link" href="${r.file}">
-            <span class="wi__num">${num2(i)}</span>
             <span class="wi__main">
               <span class="wi__head"><span class="wi__name">${esc(r.name)}</span><span class="wi__tag">${esc(r.sector)}</span></span>
               <span class="wi__more">
@@ -974,7 +988,6 @@ ${items}
         </div>
         <div class="work-stage" aria-hidden="true">
 ${slides}
-          <div class="ws__count"><span class="ws__now" data-ws-now>01</span><span class="ws__of">/ ${num2(rows.length - 1)}</span></div>
         </div>
       </div>
       </div>
@@ -985,7 +998,6 @@ ${slides}
 function work() {
   const W = C.WORK;
   const file = "work.html";
-  const rows = cases.map((p) => ({ id: p.slug, num: p.num, tag: p.sector, place: p.place, title: p.title, paras: [p.summary + ".", p.tagline], chips: p.chips, links: [caseLink(p)], illus: p.illus, photo: p.photo }));
   const inUse = W.inUse.map(([slug, text, scale]) => {
     const p = products.find((x) => x.slug === slug);
     return [p.icon, esc(p.name), esc(text), esc(scale || "View Product"), p.file];
@@ -1007,9 +1019,7 @@ function work() {
   <main>
 ${pageHero({ current: "Our Work", eyebrow: esc(W.eyebrow), title: esc(W.h1), text: esc(W.text), motion: "work", motionLabel: "Animated illustration of our projects" })}
 
-${ticker(C.WORK_STATS)}
-
-${caseSection(W.title, W.intro, rows)}
+${caseDeck(W.title, W.intro, cases)}
 
 ${rowList(W.inUseTitle, inUse).replace('<section class="section">', '<section class="section band-light">').replace('</h2>\n', `</h2>\n        <p class="lead section-intro">${esc(W.inUseText)}</p>\n`)}
 

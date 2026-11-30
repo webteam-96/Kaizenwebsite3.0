@@ -36,7 +36,7 @@ const SETS = {
   home: [
     E("card:software", "Your Vision, Our Code", "Custom software development company in India"),
     ...C.PRODUCTS.map((p) => E(`card:${p.illus}`, p.card, p.oneLine)),
-    E("icon:users", "3 Lakh+ Active Users", "15+ years · 25+ projects"),
+    E("icon:users", "3Mn+ Active Users", "15+ years · 100+ projects"),
   ],
   about: [
     E("photo:pranav-rao.jpg", "Pranav Rao", "Director"),

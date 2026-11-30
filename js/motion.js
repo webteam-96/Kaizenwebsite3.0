@@ -29,8 +29,7 @@
     [".work-showcase__intro, .work-showcase__all", "up", false],
     [".wi", "left", true],
     [".work-stage", "zoom", false],
-    [".case__media", "wipe", false],
-    [".case__body > *", "up", true],
+    [".cdeck__index", "up", false],
     [".cs-facts > div", "up", true],
     [".cs__ch", "up", false],
     [".card:not(.hscroll .card)", "rise", true], // the products scroller runs its own entrance (section 5)
@@ -102,7 +101,6 @@
 
   var header = document.querySelector(".site-header");
   var heroArt = document.querySelector(".hero-motion__stage"); // inner stage: the outer .hero-motion carries the reveal
-  var workFrames = Array.prototype.slice.call(document.querySelectorAll(".case__frame"));
   var ticking = false;
   function onScroll() {
     var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
@@ -112,13 +110,6 @@
     top.classList.toggle("is-shown", y > window.innerHeight * 0.6);
     if (header) header.classList.toggle("is-scrolled", y > 8);
     if (heroArt && !reduce && y < window.innerHeight * 1.2) heroArt.style.setProperty("--parallax", (y * 0.08).toFixed(1) + "px");
-    // Our Work: photos drift slightly against the scroll inside their cards
-    if (!reduce) workFrames.forEach(function (f) {
-      var r = f.parentNode.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      var off = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight; // −1…1
-      f.style.setProperty("--py", (off * -r.height * 0.06).toFixed(1) + "px");
-    });
     ticking = false;
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -149,18 +140,6 @@
       card.addEventListener("pointerleave", function () { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); });
     });
   }
-
-  /* ---------- Work page case studies ---------- */
-  document.querySelectorAll(".case").forEach(function (row) {
-    var media = row.querySelector(".case__media");
-    if (!media) return;
-    // the "View" badge follows the cursor over the photo
-    media.addEventListener("pointermove", function (e) {
-      var r = media.getBoundingClientRect();
-      media.style.setProperty("--vx", (e.clientX - r.left) + "px");
-      media.style.setProperty("--vy", (e.clientY - r.top) + "px");
-    });
-  });
 
   /* --------------------------- 4. form: shake + focus first empty field */
   var form = document.querySelector("[data-contact-form]");
