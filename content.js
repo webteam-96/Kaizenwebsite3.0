@@ -94,7 +94,7 @@ const HOME = {
     items: [
       ["Products", "products.html", "oms", "Ready-to-deploy platforms for specific industries – restaurants, transit, clinics, events, and more.", "Explore Products"],
       ["Custom Software", "services.html", "software", "Enterprise software designed and built from scratch around your team's exact requirements.", "Custom Software"],
-      ["Automation", "services.html#business-process-automation", "marketing", "Workflows, follow-ups, reports, and alerts – automated so your team can focus on decisions.", "See Automation"],
+      ["Automation", "service-custom-software-development.html", "marketing", "Workflows, follow-ups, reports, and alerts – automated so your team can focus on decisions.", "See Automation"],
     ],
   },
   products: {
@@ -199,24 +199,13 @@ const ABOUT = {
 /* -------------------------------------------------------------- Services */
 const SERVICES_PAGE = {
   metaTitle: "Custom Software Development Services | Kaizen Infotech Solutions Pvt. Ltd.",
-  metaDesc: "Kaizen Infotech Solutions Pvt. Ltd. builds custom enterprise software, mobile applications, automation tools, and government-sector systems for Indian businesses. 15+ years. Project-based engagement. Maharashtra, India.",
-  keywords: ["custom software development Mumbai India", "custom software development India", "enterprise software development India", "web application development Mumbai", "business automation software India"],
+  metaDesc: "Kaizen Infotech Solutions Pvt. Ltd. offers custom software development, mobile app development, event management systems, digital marketing, and IT hardware solutions. 15+ years. Mumbai, Maharashtra, India.",
+  keywords: ["custom software development Mumbai India", "mobile app development Mumbai", "event management software India", "digital marketing services Mumbai", "IT hardware AMC Mumbai", "enterprise software development India"],
   eyebrow: "Custom Software Development in Mumbai, India",
   h1: "Custom Software Built Around Your Business",
   text: "Every organisation operates differently. The way you manage your team, track your work, and serve your customers is not exactly like anyone else's. So why should your software be generic? Kaizen Infotech Solutions Pvt. Ltd. designs and builds software from scratch based on how your business actually works. No compromises on features, no paying for modules you will never use.",
-  build: {
-    title: "What We Build",
-    text: "Enterprise software development, web application development, and business automation software for organisations in Mumbai and across India.",
-    // [icon, name, text, anchor, drawn element]
-    items: [
-      ["globe", "Enterprise Web Applications", "Full-stack web applications for internal operations, customer portals, and industry-specific workflows. Built for performance, security, and long-term maintainability.", "enterprise-web-applications", "web"],
-      ["mobile", "Mobile Applications", "Android and iOS applications for field teams, customer-facing tools, and operational dashboards. Designed to work reliably in low-connectivity environments.", "mobile-applications", "mobile"],
-      ["gear", "Business Process Automation", "Identify the repetitive tasks in your workflow – approvals, follow-ups, data entry, report generation – and automate them. Your team focuses on decisions, not manual work.", "business-process-automation", "software"],
-      ["shield", "Government and Public Sector Software", "Software built to the reliability, security, and audit-trail standards required by government departments. We have delivered government-facing systems across multiple projects.", "government-software", "government"],
-      ["database", "System Integration", "Connect your existing tools – accounting software, CRM, inventory systems, payment gateways – into a unified workflow. No more duplicate data entry across disconnected systems.", "system-integration", "hardware"],
-      ["rocket", "Product Development", "Have an idea for a software product? We will take it from concept to a deployable, scalable product. We have built seven products of our own using the same process.", "product-development", "oms"],
-    ],
-  },
+  // What We Offer cards + one section per service (content-services.js)
+  build: { title: "What We Offer", items: require("./content-services.js") },
   stepsTitle: "How a Project Works With Us",
   steps: [
     ["bulb", "Discovery", "We understand your business, your problem, and what the software needs to accomplish. No jargon, no assumptions."],

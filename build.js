@@ -26,7 +26,8 @@ const { SITE } = C;
 /* ---------------------------------------------------------------------
    Services — the six on the Services page (content.js), each with an anchor
    --------------------------------------------------------------------- */
-const services = C.SERVICES_PAGE.build.items.map(([icon, title, text, id, illus]) => ({ icon, title, text, id, illus, href: `services.html#${id}` }));
+// Services — one page each (content-services.js)
+const services = C.SERVICES_PAGE.build.items.map((s) => ({ ...s, title: s.name, text: s.offer, file: `service-${s.id}.html`, href: `service-${s.id}.html` }));
 
 // Products — one page each
 const products = C.PRODUCTS.map((p) => ({ ...p, file: `${p.slug}.html` }));
@@ -53,6 +54,7 @@ const ROUTES = { "index.html": "" };
 ["about", "products", "services", "work", "blog", "careers", "contact"].forEach((k) => (ROUTES[`${k}.html`] = k));
 products.forEach((p) => (ROUTES[p.file] = `products/${p.slug}`));
 cases.forEach((p) => (ROUTES[p.file] = `work/${p.slug}`));
+services.forEach((s) => (ROUTES[s.file] = `services/${s.id}`));
 
 /* ---------------------------------------------------------------------
    Text helpers
@@ -452,7 +454,74 @@ function card(item, opts = {}) {
           </div>
         </a>`;
 }
-const serviceItem = (s) => ({ id: s.id, href: "contact.html", title: esc(s.title), illus: s.illus, desc: s.text, more: "Talk to Us" });
+const serviceItem = (s) => ({ href: s.href, title: esc(s.title), illus: s.illus, desc: s.text, more: "Read More" });
+
+// Service detail — hero, why us, what it includes, how we work, more services
+function servicePage(s) {
+  const S = C.SERVICES_PAGE;
+  const at = services.indexOf(s);
+  const others = [1, 2, 3].map((d) => services[(at + d) % services.length]); // the next three, so every service is linked
+  return (
+    head({
+      file: s.file,
+      title: s.metaTitle,
+      desc: s.metaDesc,
+      keywords: s.keywords,
+      schema: [
+        webPage("WebPage", s.file, s.metaTitle, s.metaDesc),
+        {
+          "@type": "Service",
+          "@id": pageUrl(s.file) + "#service",
+          name: s.name,
+          serviceType: s.name,
+          description: s.metaDesc,
+          slogan: s.tagline,
+          url: pageUrl(s.file),
+          provider: orgRef,
+          areaServed: { "@type": "Country", name: "India" },
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: `${s.name} – What It Includes`,
+            itemListElement: s.includes.map(([, name, description]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description } })),
+          },
+        },
+        breadcrumbNode([["Services", "services.html"], [s.name, s.file]]),
+      ],
+    }) +
+    "\n" +
+    `${header("services")}
+  <main>
+    <div class="container">
+      <p class="breadcrumb"><a class="light" href="services.html">Services /</a> <span class="current">${esc(s.name)}</span></p>
+    </div>
+
+    <section class="container hero">
+      <div class="hero__art hero__art--illus">${IL.illusSVG(IL.loadIllus(illusKey(s.illus)))}</div>
+      <div>
+        <p class="eyebrow">${esc(s.eyebrow)}</p>
+        <h1 class="hero__title">${esc(s.name)}</h1>
+        <p class="hero__tagline">${esc(s.tagline)}</p>
+        <p class="hero__text">${esc(s.paras[0])}</p>
+        <div class="btn-row hero__btns">
+          <a class="btn btn--primary" href="contact.html">Talk to Us</a>
+          <a class="btn btn--ghost" href="services.html">All Services</a>
+        </div>
+      </div>
+    </section>
+
+${overviewBand("Why Kaizen Infotech", s.paras.slice(1))}
+
+${featureGrid("What It Includes", s.includes, false, { light: true, eyebrow: s.name })}
+
+${steps(S.stepsTitle, S.steps, false)}
+
+${cardSection("Explore More Services", others.map(serviceItem), true)}
+
+${cta(`Talk to the ${SITE.name} team about ${s.name.toLowerCase().replace(/^it /, "IT ")} for your organisation.`, { title: "Tell Us What You Need", primary: ["Send Us a Message", "contact.html"], secondary: ["All Services", "services.html"] })}
+  </main>
+${footer()}`
+  );
+}
 const productItem = (p) => ({ id: p.slug, more: "Read More", href: p.file, title: esc(p.card), illus: p.illus, desc: p.cardDesc, bullets: [p.oneLine] });
 
 // Centred call-to-action button under a section ([label, href]).
@@ -849,7 +918,7 @@ function servicesPage() {
       keywords: S.keywords,
       schema: [
         webPage("WebPage", file, S.metaTitle, S.metaDesc),
-        ...services.map(({ title: name, text, id }) => ({ "@type": "Service", "@id": `${pageUrl(file)}#${id}`, url: `${pageUrl(file)}#${id}`, name, serviceType: name, description: text, provider: orgRef, areaServed: { "@type": "Country", name: "India" } })),
+        ...services.map((s) => ({ "@type": "Service", "@id": pageUrl(s.file) + "#service", url: pageUrl(s.file), name: s.name, serviceType: s.name, description: s.metaDesc, provider: orgRef, areaServed: { "@type": "Country", name: "India" } })),
         faqNode(S.faq),
         breadcrumbNode([["Services", file]]),
       ],
@@ -864,10 +933,10 @@ ${pageHero({
   text: esc(S.text),
   buttons: [["btn--primary", "contact.html", "Tell Us What You Need"], ["btn--ghost", "products.html", "Our Products"]],
   motion: "services",
-  motionLabel: "Animated illustration of our six services",
+  motionLabel: "Animated illustration of our five services",
 })}
 
-${cardSection(S.build.title, services.map(serviceItem), true, { intro: S.build.text })}
+${cardSection(S.build.title, services.map(serviceItem), true)}
 
 ${steps(S.stepsTitle, S.steps, false)}
 
@@ -1383,6 +1452,7 @@ const pages = {
 };
 products.forEach((p) => (pages[p.file] = productPage(p)));
 cases.forEach((p) => (pages[p.file] = caseStudyPage(p)));
+services.forEach((s) => (pages[s.file] = servicePage(s)));
 
 // Internal page names → clean URLs, and assets made relative to the page's folder
 function publish(file, html) {
@@ -1410,7 +1480,7 @@ const PRIORITY = { "index.html": "1.0", "products.html": "0.9", "services.html":
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(pages)
-  .map((f) => `  <url><loc>${pageUrl(f)}</loc><lastmod>${today}</lastmod><priority>${PRIORITY[f] || (products.some((p) => p.file === f) ? "0.8" : "0.7")}</priority></url>`)
+  .map((f) => `  <url><loc>${pageUrl(f)}</loc><lastmod>${today}</lastmod><priority>${PRIORITY[f] || (products.some((p) => p.file === f) || services.some((s) => s.file === f) ? "0.8" : "0.7")}</priority></url>`)
   .join("\n")}
 </urlset>
 `;
@@ -1419,16 +1489,16 @@ fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitem
 
 // Vercel: clean URLs without a trailing slash, and the old flat pages redirected
 const moved = Object.keys(pages)
-  .filter((f) => f !== "index.html" && !products.some((p) => p.file === f) && !cases.some((p) => p.file === f))
+  .filter((f) => f !== "index.html" && !products.some((p) => p.file === f) && !cases.some((p) => p.file === f) && !services.some((s) => s.file === f))
   .map((f) => [`/${f}`, `/${ROUTES[f]}`]);
 products.forEach((p) => p.legacy && moved.push([`/${p.legacy}.html`, `/${ROUTES[p.file]}`]));
-// the former service pages: now sections of /services, or the product they describe
+// the former service pages: now the matching service page, or the product it describes
 moved.push(
-  ["/custom-software-development.html", "/services"],
-  ["/mobile-app-development.html", "/services#mobile-applications"],
-  ["/enterprise-web-portals.html", "/services#enterprise-web-applications"],
+  ["/custom-software-development.html", "/services/custom-software-development"],
+  ["/mobile-app-development.html", "/services/mobile-app-development"],
+  ["/enterprise-web-portals.html", "/services/custom-software-development"],
   ["/event-management.html", "/products/kaizen-events"],
-  ["/digital-marketing.html", "/products/agent-bandhu"]
+  ["/digital-marketing.html", "/services/digital-marketing"]
 );
 // pages taken down: back to the home page, not permanent, so they can return
 const gone = ["/sectors", "/sectors.html", ...(hasBlog ? [] : ["/blog.html"])];

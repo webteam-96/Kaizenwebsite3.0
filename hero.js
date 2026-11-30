@@ -30,8 +30,6 @@ const E = (src, t, s) => ({ src, t, s });
 // the seven products, shared by Home and Products
 const PRODUCT_SET = C.PRODUCTS.map((p) => E(`card:${p.illus}`, p.card, p.tagline));
 
-const SERVICE_CAPS = ["Performance, security, maintainability", "Android and iOS", "Approvals, follow-ups, data entry, reports", "Reliability, security, audit trails", "Your existing tools in one workflow", "From concept to a scalable product"];
-
 const SETS = {
   home: [
     E("card:software", "Your Vision, Our Code", "Custom software development company in India"),
@@ -48,7 +46,7 @@ const SETS = {
     E("icon:users", "Support After Go-Live", "We maintain the software we build"),
   ],
   products: PRODUCT_SET,
-  services: C.SERVICES_PAGE.build.items.map(([, name, , , illus], i) => E(`card:${illus}`, name, SERVICE_CAPS[i])),
+  services: C.SERVICES_PAGE.build.items.map((s) => E(`card:${s.illus}`, s.name, s.cap)),
   work: C.PROJECTS.map((p) => E(`card:${p.illus}`, p.name, p.sector)),
   blog: [
     E("icon:bulb", "Insights", "Ideas from our team"),

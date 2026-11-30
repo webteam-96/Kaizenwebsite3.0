@@ -29,7 +29,7 @@ No dependencies — just Node. Any static server works too (`npx serve .`).
 |-----|------|
 | `/` | Home |
 | `/products` + `/products/<slug>` | Products + 7 product pages (oms, restaurant-software, agent-bandhu, kaizen-events, afc, clinic-management, passenger-transport) |
-| `/services` | The document's six services, one anchor each |
+| `/services` + `/services/<slug>` | Five services (from `content-services.js`): What We Offer cards on `/services`, one page each with What It Includes |
 | `/work` + `/work/<slug>` | Eight project case studies (from `content-work.js`, photos in `assets/work/`), products in use |
 | `/about`, `/careers`, `/contact` | |
 
@@ -299,7 +299,7 @@ every page.
 
 ## Content and SEO
 
-- **Words:** `content.js`, `content-products.js` and `content-work.js` (plain text: `build.js` escapes
+- **Words:** `content.js`, `content-products.js`, `content-services.js` and `content-work.js` (plain text: `build.js` escapes
   it). Edit there, then run `node build.js`.
 - **Every page `<head>`:** the document's meta title and description, keywords,
   canonical URL, robots, Open Graph and Twitter cards, and JSON-LD: Organization +

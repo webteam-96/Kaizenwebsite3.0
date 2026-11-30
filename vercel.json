@@ -58,17 +58,17 @@
     },
     {
       "source": "/custom-software-development.html",
-      "destination": "/services",
+      "destination": "/services/custom-software-development",
       "permanent": true
     },
     {
       "source": "/mobile-app-development.html",
-      "destination": "/services#mobile-applications",
+      "destination": "/services/mobile-app-development",
       "permanent": true
     },
     {
       "source": "/enterprise-web-portals.html",
-      "destination": "/services#enterprise-web-applications",
+      "destination": "/services/custom-software-development",
       "permanent": true
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "source": "/digital-marketing.html",
-      "destination": "/products/agent-bandhu",
+      "destination": "/services/digital-marketing",
       "permanent": true
     },
     {
