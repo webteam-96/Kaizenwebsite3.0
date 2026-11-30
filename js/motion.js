@@ -32,7 +32,7 @@
     [".cdeck__index", "up", false],
     [".cs-facts > div", "up", true],
     [".cs__ch", "up", false],
-    [".card:not(.hscroll .card)", "rise", true], // the products scroller runs its own entrance (section 5)
+    [".card:not(.hscroll .card):not([data-wwb] .card)", "rise", true], // the products scroller (section 5) and home What We Build (js/main.js) run their own
     [".feature", "rise", true],
     [".step:not(.steps-scroll .step)", "rise", true], // the home process lights up on scroll (js/main.js)
     [".tech__tile", "pop", true],

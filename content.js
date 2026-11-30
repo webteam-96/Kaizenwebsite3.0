@@ -89,13 +89,10 @@ const HOME = {
   text: "Kaizen Infotech Solutions Pvt. Ltd. builds software that solves real problems for real organisations – from restaurant chains and transit operators to government bodies, clinics, and growing enterprises.",
   whatWeBuild: {
     eyebrow: "What We Build",
-    title: "Software That Fits Your Business – Not the Other Way Around",
-    text: "We do not sell subscriptions to tools built for someone else. We build products and custom software around the exact way your business operates.",
-    items: [
-      ["Products", "products.html", "oms", "Ready-to-deploy platforms for specific industries – restaurants, transit, clinics, events, and more.", "Explore Products"],
-      ["Custom Software", "services.html", "software", "Enterprise software designed and built from scratch around your team's exact requirements.", "Custom Software"],
-      ["Automation", "service-custom-software-development.html", "marketing", "Workflows, follow-ups, reports, and alerts – automated so your team can focus on decisions.", "See Automation"],
-    ],
+    title: "Technology That Fits Your Business – Not the Other Way Around",
+    text: "From custom software and mobile apps to event platforms, digital marketing, and IT hardware – Kaizen Infotech plans, builds, and supports it around the exact way your organisation works.",
+    // the cards are the five services (content-services.js), each opening its service page
+    button: ["View All Services", "services.html"],
   },
   products: {
     eyebrow: "Our Products",

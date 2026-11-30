@@ -528,7 +528,7 @@ const productItem = (p) => ({ id: p.slug, more: "Read More", href: p.file, title
 const sectionButton = (b) => (b ? `\n      <div class="btn-row section-more"><a class="btn btn--primary" href="${b[1]}">${b[0]}</a></div>` : "");
 
 function cardSection(title, items, dark = true, opts = {}) {
-  return `  <section class="section${dark ? " band-navy" : ""}"${opts.id ? ` id="${opts.id}"` : ""}>
+  return `  <section class="section${dark ? " band-navy" : ""}"${opts.id ? ` id="${opts.id}"` : ""}${opts.attr ? " " + opts.attr : ""}>
     <div class="container" style="max-width:1350px">
 ${sectionHead(title, opts)}
       <div class="card-grid">
@@ -853,7 +853,7 @@ ${pageHero({
 
 ${ticker()}
 
-${cardSection(H.whatWeBuild.title, H.whatWeBuild.items.map(([title, href, illus, desc, more]) => ({ title, href, illus, desc, more })), false, { eyebrow: H.whatWeBuild.eyebrow, intro: H.whatWeBuild.text })}
+${cardSection(H.whatWeBuild.title, services.map((s) => ({ ...serviceItem(s), more: "Know More" })), false, { eyebrow: H.whatWeBuild.eyebrow, intro: H.whatWeBuild.text, button: H.whatWeBuild.button, attr: "data-wwb" })}
 
 ${workShowcase(cases, { title: H.work.title, intro: H.work.text, clients: true })}
 
@@ -1109,8 +1109,7 @@ function caseStudyPage(p) {
   const others = [1, 2, 3].map((d) => cases[(at + d) % cases.length]); // the next three, so every case study is linked
   const facts = [["Client", p.client], ["Location", p.place], ["Platform", p.platform], ["Scale", p.scale]];
   const chapters = CHAPTERS.map(
-    ([id, title], i) => `        <section class="cs__ch${id === "results" ? " cs__ch--results" : ""}" id="${id}" aria-labelledby="${id}-title">
-          <p class="cs__num">${num2(i)}</p>
+    ([id, title]) => `        <section class="cs__ch${id === "results" ? " cs__ch--results" : ""}" id="${id}" aria-labelledby="${id}-title">
           <h2 class="cs__title" id="${id}-title">${esc(title)}</h2>
           ${p[id].map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
         </section>`
@@ -1151,7 +1150,7 @@ function caseStudyPage(p) {
     <section class="container hero cs-hero">
       <div class="hero__art cs-hero__photo"><img src="${p.photo}" alt="${esc(p.photoAlt)}" width="622" height="563" fetchpriority="high" decoding="async" /></div>
       <div>
-        <p class="eyebrow">Kaizen Infotech Case Study ${p.num} · ${esc(p.sector)}</p>
+        <p class="eyebrow">Kaizen Infotech Case Study · ${esc(p.sector)}</p>
         <h1 class="hero__title">${esc(p.title)}</h1>
         <p class="hero__tagline">${esc(p.tagline)}</p>
         <dl class="cs-facts">
@@ -1165,7 +1164,7 @@ ${facts.map(([k, v]) => `          <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).
       <nav class="cs__nav" aria-label="In this case study">
         <p class="cs__nav-title">In this case study</p>
         <ol>
-${CHAPTERS.map(([id, title], i) => `          <li><a href="#${id}"><span>${num2(i)}</span>${esc(title)}</a></li>`).join("\n")}
+${CHAPTERS.map(([id, title]) => `          <li><a href="#${id}">${esc(title)}</a></li>`).join("\n")}
         </ol>
         <a class="cs__back" href="work.html"><span aria-hidden="true">←</span> All case studies</a>
       </nav>

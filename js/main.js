@@ -641,3 +641,110 @@
     media.addEventListener("pointerleave", function () { media.style.setProperty("--tx", 0); media.style.setProperty("--ty", 0); });
   });
 })();
+
+/* ---- Home "What We Build": the cards are dealt out with the scroll ----
+   Each row starts as a stacked hand in the middle of the row – the cards
+   overlap, fanned slightly, smaller and lower – and spreads out to its
+   columns as the row scrolls up the screen. Progress (0 → 1) is eased every
+   frame, and the row arrives one card after another from the middle out.
+   0 → 0.6     the hand spreads: each card slides out, straightens and grows
+   0.15 → 0.7  its illustration draws itself in solid strokes
+   0.7 → 1     the strokes settle into the dotted rest state
+   0.45 → 1    the title, text and link slide up
+   Scrolling back up gathers the hand again. At 1 a card drops the scroll
+   state, so its normal hover (lift, tilt, lines drawing in) applies. A soft
+   glow follows the pointer across each card. */
+(function () {
+  var sec = document.querySelector("[data-wwb]");
+  if (!sec) return;
+  var grid = sec.querySelector(".card-grid");
+  var cards = Array.prototype.slice.call(sec.querySelectorAll(".card"));
+  if (!grid || !cards.length) return;
+
+  // pointer glow (mouse only)
+  if (window.matchMedia("(hover: hover)").matches) {
+    cards.forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px");
+        el.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
+      });
+    });
+  }
+
+  if (!window.requestAnimationFrame || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var n = cards.length, cur = [], goal = [], geo = [], raf = 0;
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+  var span = function (p, a, b) { return clamp((p - a) / (b - a)); };
+
+  // where every card sits (offsets ignore the scroll transforms), grouped in rows
+  function measure() {
+    var rows = [];
+    cards.forEach(function (el) {
+      var top = el.offsetTop, row = rows.filter(function (r) { return Math.abs(r.top - top) < 4; })[0];
+      if (!row) rows.push(row = { top: top, items: [] });
+      row.items.push(el);
+    });
+    rows.forEach(function (row) {
+      var mids = row.items.map(function (el) { return el.offsetLeft + el.offsetWidth / 2; });
+      var centre = (Math.min.apply(null, mids) + Math.max.apply(null, mids)) / 2;
+      var m = (row.items.length - 1) / 2;
+      row.items.forEach(function (el, k) {
+        var off = k - m; // -1, 0, 1 across a row of three
+        geo[cards.indexOf(el)] = {
+          top: row.top,
+          dx: centre - mids[k],             // slide in from the middle of the row
+          rot: off * 7,                     // fanned like a hand of cards
+          delay: Math.abs(off) * 0.12,      // the middle card leads, the outer ones follow
+          z: 10 - Math.round(Math.abs(off) * 2),
+        };
+      });
+    });
+  }
+  function targets() {
+    var vh = window.innerHeight, base = grid.getBoundingClientRect().top;
+    for (var i = 0; i < n; i++) goal[i] = clamp((vh * 0.95 - (base + geo[i].top)) / (vh * 0.42) - geo[i].delay);
+  }
+  function paint(i, p) {
+    var el = cards[i], g = geo[i];
+    if (p >= 0.999) {
+      if (el.classList.contains("is-scrub")) {
+        el.classList.remove("is-scrub");
+        ["--wp", "--draw", "--settle", "--body"].forEach(function (k) { el.style.removeProperty(k); });
+        el.style.translate = el.style.rotate = el.style.scale = el.style.zIndex = "";
+      }
+      return;
+    }
+    var deal = ease(span(p, 0, 0.6)), inv = 1 - deal;
+    el.classList.add("is-scrub");
+    el.style.setProperty("--wp", deal.toFixed(4));
+    el.style.setProperty("--draw", ease(span(p, 0.15, 0.7)).toFixed(4));
+    el.style.setProperty("--settle", span(p, 0.7, 1).toFixed(4));
+    el.style.setProperty("--body", ease(span(p, 0.45, 1)).toFixed(4));
+    el.style.translate = (g.dx * inv).toFixed(1) + "px " + (inv * 110).toFixed(1) + "px";
+    el.style.rotate = (g.rot * inv).toFixed(2) + "deg";
+    el.style.scale = (0.84 + 0.16 * deal).toFixed(4);
+    el.style.zIndex = g.z;
+  }
+  function frame() {
+    raf = 0;
+    var moving = false;
+    for (var i = 0; i < n; i++) {
+      var d = goal[i] - cur[i];
+      cur[i] = Math.abs(d) < 0.002 ? goal[i] : cur[i] + d * 0.11;
+      if (cur[i] !== goal[i]) moving = true;
+      paint(i, cur[i]);
+    }
+    if (moving) raf = requestAnimationFrame(frame);
+  }
+  function update() { targets(); if (!raf) raf = requestAnimationFrame(frame); }
+
+  sec.classList.add("is-wwb");
+  measure(); targets();
+  for (var i = 0; i < n; i++) { cur[i] = goal[i]; paint(i, cur[i]); } // start where the page is
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", function () { measure(); update(); });
+  // keyboard: a focused card is shown in place at once
+  cards.forEach(function (el, i) { el.addEventListener("focus", function () { cur[i] = goal[i] = 1; paint(i, 1); }); });
+})();
