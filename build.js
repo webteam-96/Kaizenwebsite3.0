@@ -185,7 +185,7 @@ function head({ file, title, desc, keywords = [], schema = [] }) {
 <html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>${t}</title>
   <meta name="description" content="${d}" />
   <meta name="keywords" content="${esc(keywords.join(", "))}" />
@@ -278,7 +278,7 @@ ${services.map((x) => `            <li><a href="${x.href}">${esc(x.title)}</a></
         <div class="footer__col">
           <h4>GET IN TOUCH</h4>
           <ul>
-            <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
+            <li><a href="mailto:${SITE.email}">${SITE.email.replace("@", "<wbr>@")}</a></li>
             <li><a href="tel:${SITE.phoneHref}">${SITE.phone}</a></li>
             <li><a href="${SITE.maps}" rel="noopener" target="_blank">${esc(SITE.address.street)}, ${SITE.address.locality}, ${SITE.address.region} ${SITE.address.postal}</a></li>
             <li class="footer__social">
@@ -1015,7 +1015,7 @@ function workShowcase(rows, { title, intro, clients } = {}) {
               <span class="wi__more">
                 <span class="wi__photo">${art(r, "wi__img")}</span>
                 <span class="wi__text">${esc(r.summary)}</span>
-$1<span class="wi__chips" aria-label="Highlights">${chipSpans(r)}</span>
+                <span class="wi__chips" aria-label="Highlights">${chipSpans(r)}</span>
               </span>
             </span>
             <span class="wi__arrow" aria-hidden="true">→</span>
@@ -1423,7 +1423,7 @@ ${K.topics.map((t) => `              <option>${esc(t)}</option>`).join("\n")}
         <aside>
           <h2 class="section-title" style="font-size:1.5rem">Reach Us Directly</h2>
           <ul class="info-list">
-            <li><div class="info-ic">${picon("mail")}</div><div><span class="k">Email</span><a href="mailto:${SITE.email}">${SITE.email}</a></div></li>
+            <li><div class="info-ic">${picon("mail")}</div><div><span class="k">Email</span><a href="mailto:${SITE.email}">${SITE.email.replace("@", "<wbr>@")}</a></div></li>
             <li><div class="info-ic">${picon("mobile")}</div><div><span class="k">Phone</span><a href="tel:${SITE.phoneHref}">${SITE.phone}</a></div></li>
             <li><div class="info-ic">${picon("pin")}</div><div><span class="k">Office</span><span>${esc(SITE.name)}<br />${esc(SITE.addressLine)}</span><a href="${SITE.maps}" rel="noopener" target="_blank">View on Google Maps</a></div></li>
             <li><div class="info-ic">${picon("globe")}</div><div><span class="k">Follow Us</span><span>${social}</span></div></li>
