@@ -674,6 +674,22 @@ ${panels}
   </section>`;
 }
 
+// Team photo, full width with a short heading (About, after vision and mission)
+function teamPhoto(t) {
+  return `  <section class="section team-photo">
+    <div class="container" style="max-width:1250px">
+      <div class="team-photo__head">
+        <p class="eyebrow">${esc(t.eyebrow)}</p>
+        <h2 class="section-title section-title--center">${esc(t.title)}</h2>
+        <p class="lead">${esc(t.text)}</p>
+      </div>
+      <figure class="team-photo__frame">
+        <img src="assets/team/kaizen-team-1600.jpg" srcset="assets/team/kaizen-team-900.jpg 900w, assets/team/kaizen-team-1600.jpg 1600w" sizes="(max-width: 1250px) 100vw, 1200px" alt="${esc(t.alt)}" width="1600" height="1067" loading="lazy" decoding="async" />
+      </figure>
+    </div>
+  </section>`;
+}
+
 // Client names (the logos are still to come from the designer)
 function clientList(cls = "") {
   return `<ul class="clients${cls ? " " + cls : ""}" aria-label="Clients">${SITE.clients.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
@@ -890,6 +906,8 @@ function about() {
 ${pageHero({ crumb: ["Company", null], current: "About Us", eyebrow: esc(A.eyebrow), title: esc(A.h1), text: esc(A.text), motion: "about", motionLabel: "Animated portraits of our team and what we stand for" })}
 
 ${visionMission(A.vision, A.mission)}
+
+${teamPhoto(A.team)}
 
 ${steps(A.journey.title, A.journey.items, true)}
 
@@ -1463,6 +1481,7 @@ function publish(file, html) {
       if (!pages[target]) throw new Error(`${file} links to ${target}, which is not built`);
       return `${attr}="${up + ROUTES[target] + hash || "./"}"`;
     })
+    .replace(/srcset="([^"]*)"/g, (m, list) => `srcset="${list.replace(/(^|,\s*)(?!https?:|data:|\/)(\S+)/g, `$1${up}$2`)}"`) // each srcset candidate, like src
     .replace(/"ph":"assets\//g, `"ph":"${up}assets/`);
 }
 

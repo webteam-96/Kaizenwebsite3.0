@@ -37,9 +37,8 @@ const SETS = {
     E("icon:users", "3Mn+ Active Users", "15+ years · 100+ projects"),
   ],
   about: [
-    E("photo:pranav-rao.jpg", "Pranav Rao", "Director"),
-    E("photo:dhini-sathyaneshan.jpg", "Dhini Sathyaneshan", "HR"),
-    E("photo:mukesh-dhole.jpg", "Mukesh Dhole", "Senior Software Developer"),
+    E("photo:narendra-rao.jpg", "Narendra Rao", "Director"),
+    E("photo:pranav-rao.jpg", "Pranav Rao", "Vice President"),
     E("icon:gear", "Software That Fits You", "No forced workflows, no generic modules"),
     E("icon:shield", "Government-Grade Code", "Data integrity, audit trails, reliability"),
     E("icon:rocket", "Seven Products of Our Own", "Deployed and actively used"),

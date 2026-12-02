@@ -158,6 +158,12 @@ const ABOUT = {
     lead: "To design and deliver enterprise software that creates measurable impact for Indian organisations – built from scratch, maintained with care, and held to the same standard of reliability we would expect from software we depend on ourselves.",
     text: "We do not build to spec and disappear. We build to last – and we stay involved long after go-live.",
   },
+  team: {
+    eyebrow: "Our Team",
+    title: "The People Behind the Software",
+    text: "The Kaizen Infotech team at our office in Centrum Business Square, Thane – the engineers, designers, and managers who build, deliver, and support every project.",
+    alt: "The Kaizen Infotech Solutions team standing together in front of the Centrum Business Square sign in Thane",
+  },
   journey: {
     title: "How We Got Here – and Where We Are",
     items: [
